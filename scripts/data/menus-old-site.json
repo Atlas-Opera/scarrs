@@ -1,0 +1,231 @@
+{
+  "source": "https://www.scarrspizza.com/menus/ (scraped 2026-12-01)",
+  "pageIntro": [
+    { "text": "MADE WITH ALL NATURAL AND ORGANIC INGREDIENTS", "bold": true },
+    { "text": "All our cheese comes from Caputo Brothers Creamery (Spring Grove, PA) and is made with cow rennet" },
+    { "text": "Our pizzas are made with 100% Organic Stone-Milled Flour" }
+  ],
+  "menus": [
+    {
+      "anchor": "slice-menu",
+      "title": "Takeout Menu",
+      "intro": [
+        "All Round Pies are 20\", all Sicilian Pies are 12\"x18\".",
+        "Toppings may be added to any pie, and all Dine-In menu items are available for take out as well.",
+        "ALL MENU PRICES SHOWN ARE THE TOTAL CREDIT CARD PRICES AND INCLUDE A 3% CREDIT CARD SURCHARGE. THE SURCHARGE APPLIES ONLY TO CREDIT CARD TRANSACTIONS AND DOES NOT APPLY TO CASH, DEBIT CARD, OR PREPAID CARD PAYMENTS. SALES TAX IS NOT INCLUDED IN THE LISTED PRICES."
+      ],
+      "sections": [
+        {
+          "heading": "Pies",
+          "items": [
+            { "name": "Original", "prices": ["Slice $4.50 | Pie $33"] },
+            { "name": "Beef Pepperoni", "prices": ["Slice $7 | Pie $41"] },
+            { "name": "Hotboi", "prices": ["Slice $7.50 | Pie $45"] },
+            { "name": "Margherita", "prices": ["Slice $6.50 | Pie $36"] },
+            { "name": "Vodka Pesto", "prices": ["Slice $7.50 | Pie $45"] },
+            { "name": "Sicilian Cheese", "prices": ["Slice $6 | Pie $37"] },
+            { "name": "Sicilian Beef Pepperoni", "prices": ["Slice $7 | Pie $44"] },
+            { "name": "Sicilian Hotboi", "prices": ["Slice $7.50 | Pie $45"] },
+            { "name": "Sicilian DJ Clark Kent", "prices": ["Slice $7.50 | Pie $45"] }
+          ]
+        },
+        {
+          "heading": "Whole Pie Toppings",
+          "items": [
+            { "name": "Meats", "description": ["Cured Anchovies, Beef Pepperoni, Halal Beef Meatballs, Halal Chicken Sausage"], "prices": ["each $8.00"] },
+            { "name": "Vegetable", "description": ["Basil, Cherry Tomatoes, Crimini Mushroom, Fresh Garlic, Jalapeños, Olives, Red Onions, Roasted Red Pepper"], "prices": ["each $4.00"] }
+          ]
+        }
+      ]
+    },
+    {
+      "anchor": "beer-slice-combo",
+      "title": "Beer + Slice Combo (Until 5PM)",
+      "intro": [
+        "ALL MENU PRICES SHOWN ARE THE TOTAL CREDIT CARD PRICES AND INCLUDE A 3% CREDIT CARD SURCHARGE. THE SURCHARGE APPLIES ONLY TO CREDIT CARD TRANSACTIONS AND DOES NOT APPLY TO CASH, DEBIT CARD, OR PREPAID CARD PAYMENTS. SALES TAX IS NOT INCLUDED IN THE LISTED PRICES."
+      ],
+      "sections": [
+        {
+          "heading": "Any 20 oz Draft beer + Once Slice (Guiness + $1)",
+          "items": [
+            { "name": "Original Slice", "prices": ["$14.50"] },
+            { "name": "Pepperoni Slice", "prices": ["$17.00"] },
+            { "name": "Hotboi Slice", "prices": ["$17.50"] }
+          ]
+        },
+        {
+          "heading": "The Dirty Special - $12",
+          "items": [{ "name": "Any Slice + Dirty Water Hard Seltzer (GF) 4.5% ABV" }]
+        },
+        {
+          "heading": "Bar Slices",
+          "items": [
+            { "name": "Original Slice", "prices": ["$4.50"] },
+            { "name": "Pepperoni Slice", "prices": ["$7.00"] },
+            { "name": "Hotboi Slice", "prices": ["$7.50"] }
+          ]
+        }
+      ]
+    },
+    {
+      "anchor": "food",
+      "title": "Dine in Menu",
+      "intro": [
+        "Specialty pies are only offered in the 12\" size for Dine In. Slices are to go only.",
+        "ALL MENU PRICES SHOWN ARE THE TOTAL CREDIT CARD PRICES AND INCLUDE A 3% CREDIT CARD SURCHARGE. THE SURCHARGE APPLIES ONLY TO CREDIT CARD TRANSACTIONS AND DOES NOT APPLY TO CASH, DEBIT CARD, OR PREPAID CARD PAYMENTS. SALES TAX IS NOT INCLUDED IN THE LISTED PRICES."
+      ],
+      "sections": [
+        {
+          "heading": "Appetizers",
+          "items": [
+            { "name": "Focaccia", "description": ["Made Fresh Daily"], "prices": ["$7.00", "With Whipped Ricotta and Mikes Extra Hot Honey $12.00"] },
+            { "name": "Vegan Garlic Knots", "description": ["Served with Side of Sauce"], "prices": ["3 Pieces $8.00", "Add Fresh Mozz $5.00", "Sub Vodka Sauce $2.00"] },
+            { "name": "Vegan Caesar Salad", "description": ["Gluten Free Bread Crumbs, Nutritional Yeast, Nori, Cashew-Based Dressing"], "prices": ["SM $15.00", "LG $22.00", "Add Breaded Chicken (GF) $9.00", "Add Anchovies $8.00", "Extra Dressing $5.00"] },
+            { "name": "Garden Salad", "description": ["Cherry Tomatoes, Red Onions, Red Peppers, Olives, Red Wine Vinaigrette"], "prices": ["SM $14.00", "LG $21.00", "Add Breaded Chicken (GF) $9.00", "Add Anchovies $8.00", "Extra Dressing $5.00"] },
+            { "name": "All Beef Meatballs", "description": ["Halal Beef, Tomato Sauce, Ricotta, Basil, Pecorino, 2 Pieces of Focaccia"], "prices": ["$16.00", "All Beef Meatball Focaccia Sandwich $23.00", "Add Pesto $2.00"] },
+            { "name": "Eggplant Parm (GF)", "description": ["Breaded Eggplant, Fresh Mozz, Sauce, Basil, Pecorino"], "prices": ["$16.00", "Eggplant Parm Focaccia Sandwich $22.00", "Sub Vodka Sauce $2.00", "Add Pesto $2.00"] },
+            { "name": "Chicken Parm (GF)", "description": ["Breaded Halal Chicken, Fresh Mozz, Tomato Sauce, Basil, Pecorino"], "prices": ["$19.00", "Chicken Parm Focaccia Sandwich $26.00", "Sub Vodka Sauce $2.00", "Add Pesto $2.00"] }
+          ]
+        },
+        {
+          "heading": "12\" Specialty Pies",
+          "items": [
+            { "name": "Margherita", "description": ["Organic DiNapoli Tomato Sauce, Caputo Brothers Fresh Mozz, Basil, EVOO"], "prices": ["12\" $28.00"] },
+            { "name": "Hotboi", "description": ["Organic DiNapoli Tomato Sauce, Cheese, Ezzo’s Beef Pepperoni, Jalapeños, Mike’s Extra Hot Honey"], "prices": ["12\" $34.00"] },
+            { "name": "Vegan", "description": ["Organic DiNapoli Tomato Sauce, NUMU Vegan Cheese, Fresh Basil, EVOO"], "prices": ["12\" $28.00"] },
+            { "name": "Vodka Pesto", "description": ["Vegan Vodka Sauce (Contains Coconut Milk), Caputo Brothers Fior di Pizza Cheese, Vegan Pesto"], "prices": ["12\" $29.00"] }
+          ]
+        },
+        {
+          "heading": "Build Your own pie 12\"/20\"/GF Sicilian (Original cheese base)",
+          "items": [
+            { "name": "Cheese", "description": ["Extra Cheese, Extra Vegan Cheese, Ricotta"], "prices": ["each $5.00"] },
+            { "name": "Meats", "description": ["Cured Anchovies, Beef Pepperoni, Halal Beef Meatballs, Halal Chicken Sausage"], "prices": ["each $8.00"] },
+            { "name": "Vegetable", "description": ["Basil, Cherry Tomatoes, Crimini Mushroom, Fresh Garlic, Jalapeños, Olives, Red Onions, Roasted Red Pepper"], "prices": ["each $4.00"] }
+          ]
+        },
+        {
+          "heading": "Calzones - All Toppings May Be Added (exc. Chix Sausage)",
+          "items": [
+            { "name": "Cheese", "description": ["Caputo Brothers Fresh Mozz, Served with Side of Organic DiNapoli Tomato Sauce"], "prices": ["$22.00"] },
+            { "name": "Vegan Cheese", "description": ["Organic DiNapoli Tomato Sauce, NUMU Vegan Cheese, Fresh Garlic, Roasted Red Peppers, Basil"], "prices": ["$24.00"] },
+            { "name": "Beef Meatball", "description": ["Caputo Brothers Fresh Mozz, Beef Meatballs, Served with Side of Organic DiNapoli Tomato Sauce"], "prices": ["$26.00"] }
+          ]
+        },
+        {
+          "heading": "Gluten Free Sicilians 10\"x12\"",
+          "items": [
+            { "name": "DJ Clark Kent", "description": ["Organic DiNapoli Tomato Sauce, Caputo Brothers Fior di Pizza Cheese, Halal Chicken Sausage, Fresh Garlic"], "prices": ["$38.00"] },
+            { "name": "Hotboi", "description": ["Organic DiNapoli Tomato Sauce, Cheese, Beef Pepperoni, Jalapeños, Mike’s Extra Hot Honey"], "prices": ["$37.00"] },
+            { "name": "Lemon Pepper Chicken", "description": ["Caputo Brothers Fior Di Pizza Cheese & Fresh Mozzarella, Halal Chicken Sausage, Lemon, EVOO"], "prices": ["$38.00"] }
+          ]
+        },
+        {
+          "heading": "Dips",
+          "items": [
+            { "name": "Mike’s Hot Honey Dip Cup 1oz", "prices": ["$2.00"] },
+            { "name": "Vegan Caesar Dressing 2oz (contains cashew)", "prices": ["$5.00"] },
+            { "name": "Vodka Sauce", "prices": ["$5.00"] },
+            { "name": "Pesto", "prices": ["$5.00"] },
+            { "name": "Garlic Butter", "prices": ["$5.00"] }
+          ]
+        },
+        {
+          "heading": "Desserts",
+          "items": [
+            { "name": "Guava Calzone", "description": ["Guava Jam, Ricotta, Powdered Sugar"], "prices": ["$12.00"] },
+            { "name": "Scarr's Seasonal Soft- Serve", "description": ["Vegan"], "prices": ["$9.00"] }
+          ]
+        }
+      ],
+      "notes": [
+        "A service charge of 20% will be applied to parties of 6 or more",
+        "*Please inform your server if any person in your party has a food allergy*"
+      ]
+    },
+    {
+      "anchor": "drinks",
+      "title": "Drinks",
+      "intro": [
+        "ALL MENU PRICES SHOWN ARE THE TOTAL CREDIT CARD PRICES AND INCLUDE A 3% CREDIT CARD SURCHARGE. THE SURCHARGE APPLIES ONLY TO CREDIT CARD TRANSACTIONS AND DOES NOT APPLY TO CASH, DEBIT CARD, OR PREPAID CARD PAYMENTS. SALES TAX IS NOT INCLUDED IN THE LISTED PRICES."
+      ],
+      "sections": [
+        {
+          "heading": "Specialty Cocktails",
+          "items": [
+            { "name": "DJ CK Lemonade", "description": ["D’Ussé Cognac, Fresh Lemon, Fresh Orange, Soda"], "prices": ["$17.00"] },
+            { "name": "Espresso Martini", "description": ["Helix Vodka, Kafé Anmé, Bailey’s Irish Cream, Colbo Espresso Beans"], "prices": ["$17.00"] },
+            { "name": "Yuzu Lemon Drop", "description": ["El Tequileño Tequila, Yuzu Liqueur, Fresh Lemon Juice"], "prices": ["$16.00"] }
+          ]
+        },
+        {
+          "heading": "Draft Beers",
+          "items": [
+            { "name": "Suntory Premium Malt", "description": ["100% brewed in Japan, floral aroma and creamy foam"], "prices": ["10 oz $10.00", "16 oz $14.00"] },
+            { "name": "Guinness Stout", "description": ["Ireland 4.2% abv"], "prices": ["16oz $9.00", "20 oz $14.00"] },
+            { "name": "Bronx Brewery Pilsner", "description": ["Bronx, NY 5.4% abv"], "prices": ["10 oz $7.00", "20 oz $11.00", "Pitcher $41.00"] },
+            { "name": "OtherHalf “Green City” IPA", "description": ["Brooklyn, NY 6.8% abv"], "prices": ["10 oz $9.00", "20 oz $13.00", "Pitcher $43.00"] },
+            { "name": "OtherHalf “Poetry Snaps” Rice Lager", "description": ["Brooklyn, NY 4.5% abv"], "prices": ["10 oz $8.00", "20 oz $12.00", "Pitcher $42.00"] },
+            { "name": "Coors Banquet", "description": ["Milwaukee, WI 4.6% abv"], "prices": ["10 oz $6.00", "20 oz $10.00", "Pitcher $40.00"] },
+            { "name": "Gaffel Kölsch", "description": ["Gaffel Becker, Germany 4.8% abv"], "prices": ["10 oz $8.00", "20 oz $12.00", "Pitcher $42.00"] }
+          ]
+        },
+        {
+          "heading": "Bubbles",
+          "items": [
+            { "name": "Prosecco", "description": ["Cuvee della Contessa 1925, Italy, NV 11% abv"], "prices": ["Glass $15.00", "Bottle $60.00"] },
+            { "name": "Lambrusco", "description": ["Storchi, Pozzoferrato, Italy 2019 12% abv"], "prices": ["Glass $16.00", "Bottle $64.00"] }
+          ]
+        },
+        {
+          "heading": "White",
+          "items": [
+            { "name": "Verdicchio", "description": ["Bisci Verdicchio di Matelica, Italy 2022 13% abv"], "prices": ["Glass $15.00", "Bottle $60.00"] },
+            { "name": "Chenin Blanc", "description": ["Domaine de L'Oubliée, “Le Bruit Des Glaçons, Bourgueil, France 2024 12.5% abv"], "prices": ["Glass $17.00", "Bottle $68.00"] }
+          ]
+        },
+        {
+          "heading": "Soft Drinks",
+          "items": [
+            { "name": "Still Water", "prices": ["$7.00"] },
+            { "name": "Sparkling Water", "prices": ["$7.00"] },
+            { "name": "Palestine Orange Soda", "prices": ["$5.00"] },
+            { "name": "Mexican Coke", "prices": ["$5.00"] },
+            { "name": "Canned Soft Drinks", "prices": ["$3.00"] }
+          ]
+        },
+        {
+          "heading": "Skin Contact",
+          "items": [
+            { "name": "Espadeiro", "description": ["Bojo do Luar, Pet Nat “Luiza”, Lixa, Portugal 11% abv"], "prices": ["Glass $14.00", "Bottle $56.00"] },
+            { "name": "Reisling", "description": ["Weingut Strub, \"Riesling RAW\", Germany, 2024 11.5% abv"], "prices": ["Glass $15.00", "Bottle $60.00"] },
+            { "name": "Pinot Gris", "description": ["Jumbo Time X Scarr’s “THE GIFT”, California 2023 11.5% abv"], "prices": ["Glass $17.00", "Bottle $68.00"] }
+          ]
+        },
+        {
+          "heading": "Red",
+          "items": [
+            { "name": "Sangiovese", "description": ["Stolpman, Love You Bunches, California 2021 12.5% abv"], "prices": ["Glass $17.00", "Bottle $68.00"] },
+            { "name": "Pinot Noir Blend", "description": ["Jumbo Time X Scarr’s “The Gift”, California 2023 11.8% abv"], "prices": ["Glass $17.00", "Bottle $68.00"] }
+          ]
+        },
+        {
+          "heading": "Cans + Bottles",
+          "items": [
+            { "name": "Estrella Galicia", "description": ["Barcelona, Spain 5.5% abv"], "prices": ["$5.00"] },
+            { "name": "Kikusui Junmai Nama Genshu Sake", "description": ["Niigata, Japan 17% abv"], "prices": ["200 ml can $8.00"] },
+            { "name": "Dirty Water Hard Seltzer", "description": ["NYC, 4.5% abv (notes of pear, lemon, malt)"], "prices": ["$8.00"] },
+            { "name": "Athletic Run Wild IPA (NA)", "description": ["Non Alcoholic - 0.4% abv, Milford, CT"], "prices": ["$8.00"] },
+            { "name": "Bucket Of Shorties", "description": ["6 mini Estrella bottles"], "prices": ["$25.00"] }
+          ]
+        },
+        {
+          "heading": "Scarr's Colada",
+          "items": [
+            { "name": "Scarr's Colada (Vegan)", "description": ["Liquor of your choice + Seasonal Soft Serve made in house"], "prices": ["$18.00"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

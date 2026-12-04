@@ -1,0 +1,219 @@
+{
+  "source": "https://www.scarrspizza.com/store/ (scraped 2026-12-02). Stock counts supplied by the restaurant.",
+  "imageBase": "https://images.getbento.com/accounts/e525428ea31d234edb73d1044fdef304/media/images/",
+  "categories": [
+    {
+      "slug": "shirts",
+      "title": "Shirts",
+      "orderRank": 1
+    },
+    {
+      "slug": "caps",
+      "title": "Caps",
+      "orderRank": 2
+    }
+  ],
+  "products": [
+    {
+      "title": "10 year Anniversary addition Navy Hat",
+      "category": "caps",
+      "price": 55,
+      "images": [
+        "61298NAVY-HAT-FRONT.png",
+        "80849NAVY_HAT.png"
+      ],
+      "variants": [
+        {
+          "label": "One size",
+          "stock": 45
+        }
+      ]
+    },
+    {
+      "title": "10 year Anniversary addition Black Hat",
+      "category": "caps",
+      "price": 55,
+      "images": [
+        "24638BLACK-HAT.png",
+        "78616BLACK_BACK.png"
+      ],
+      "variants": [
+        {
+          "label": "One size",
+          "stock": 30
+        }
+      ]
+    },
+    {
+      "title": "10 year Anniversary addition Brown Hat",
+      "category": "caps",
+      "price": 55,
+      "images": [
+        "93524BROWN-HAT.png",
+        "16230BROWN-BACK.png"
+      ],
+      "variants": [
+        {
+          "label": "One size",
+          "stock": 45
+        }
+      ]
+    },
+    {
+      "title": "10 year Anniversary addition white T-shirt",
+      "category": "shirts",
+      "price": 45,
+      "images": [
+        "7196WATCH-FRONT-white.png",
+        "25819WATCH-BACK-white.png",
+        "75243WATCH_DEATIL_FRONT.png",
+        "97067BACK-DETAIL-WHITE.png"
+      ],
+      "variants": [
+        {
+          "label": "S",
+          "stock": 0
+        },
+        {
+          "label": "M",
+          "stock": 1
+        },
+        {
+          "label": "L",
+          "stock": 0
+        },
+        {
+          "label": "XL",
+          "stock": 0
+        },
+        {
+          "label": "XXL",
+          "stock": 6
+        },
+        {
+          "label": "XXXL",
+          "stock": 4
+        }
+      ],
+      "description": [
+        "Short sleeve T-shirt, celebrating ten year of Scarrs Pizza. 100% cotton. Made in USA."
+      ]
+    },
+    {
+      "title": "10 year Anniversary addition black T-shirt",
+      "category": "shirts",
+      "price": 45,
+      "images": [
+        "9429WATCH-FRONT.png",
+        "38160WATCH-BACK.png",
+        "20506WATCH-FRONT-DETAIL-BLACK.png",
+        "10713WATCH-BLACK_BACK.png"
+      ],
+      "variants": [
+        {
+          "label": "S",
+          "stock": 0
+        },
+        {
+          "label": "M",
+          "stock": 0
+        },
+        {
+          "label": "L",
+          "stock": 1
+        },
+        {
+          "label": "XL",
+          "stock": 0
+        },
+        {
+          "label": "XXL",
+          "stock": 2
+        },
+        {
+          "label": "XXXL",
+          "stock": 5
+        }
+      ],
+      "description": [
+        "Short sleeve T-shirt, celebrating ten year of Scarrs Pizza. 100% cotton. Made in USA."
+      ]
+    },
+    {
+      "title": "Shop black T-shirt",
+      "category": "shirts",
+      "price": 45,
+      "images": [
+        "80073NEWSPAPER-BLACK.png",
+        "71784NEWSPAPER-BLACK-FRONT.png"
+      ],
+      "variants": [
+        {
+          "label": "S",
+          "stock": 0
+        },
+        {
+          "label": "M",
+          "stock": 3
+        },
+        {
+          "label": "L",
+          "stock": 0
+        },
+        {
+          "label": "XL",
+          "stock": 1
+        },
+        {
+          "label": "XXL",
+          "stock": 7
+        },
+        {
+          "label": "XXXL",
+          "stock": 5
+        }
+      ],
+      "description": [
+        "Short sleeve T-shirt, Scarrs Shop graphic. 100% cotton. Made in USA."
+      ]
+    },
+    {
+      "title": "Shop white T-shirt",
+      "category": "shirts",
+      "price": 45,
+      "images": [
+        "21664NEWSPAPER-WHITE.png",
+        "33379NEWSPAPER-FRONT.png"
+      ],
+      "variants": [
+        {
+          "label": "S",
+          "stock": 2
+        },
+        {
+          "label": "M",
+          "stock": 5
+        },
+        {
+          "label": "L",
+          "stock": 5
+        },
+        {
+          "label": "XL",
+          "stock": 5
+        },
+        {
+          "label": "XXL",
+          "stock": 8
+        },
+        {
+          "label": "XXXL",
+          "stock": 5
+        }
+      ],
+      "description": [
+        "Short sleeve T-shirt, Scarrs Shop graphic. 100% cotton. Made in USA."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+@use "../styles/variables" as *;
+@use "../styles/mixins" as *;
+
+// Mobile: Order Online on the left, Menu on the right, full width.
+// Desktop: both sit together in the top right corner (Figma frames 19–24).
+.header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 14px 16px;
+  pointer-events: none; // let clicks pass through the empty middle
+
+  > * {
+    pointer-events: auto;
+  }
+
+  @include md {
+    left: auto;
+    justify-content: flex-end;
+    gap: 2rem;
+    padding: 20px 24px;
+  }
+}
+
+.menuButton {
+  position: relative;
+  margin-left: auto; // stays on the right even with no Order button
+  z-index: 1;
+  padding: 4px 6px;
+  background: $paper;
+  font-size: var(--text-copy);
+  letter-spacing: $tracking-4;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.order {
+  position: relative;
+  z-index: 1;
+}
+
+// Menu panel: full screen on mobile, a right-hand column on desktop.
+.panel {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  background: $paper;
+  padding: 96px 32px 40px;
+  animation: slideIn 0.2s ease-out;
+
+  // `display: flex` would otherwise override the hidden attribute.
+  &[hidden] {
+    display: none;
+  }
+
+  @include md {
+    left: auto;
+    width: 340px;
+    border-left: 1px solid $ink;
+    padding: 120px 40px 40px;
+  }
+}
+
+// Fills the panel height so the bottom group can sit at the bottom.
+// If the content is taller than the screen, the panel scrolls instead.
+.panelInner {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  // 1px bigger than body text: menu links, address, hours, phone and email.
+  font-size: calc(var(--text-copy) + 1px);
+  text-transform: uppercase;
+}
+
+// Location slider, address/hours, phone and email: pinned to the bottom.
+.panelBottom {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.nav ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.contact {
+  display: flex;
+  flex-direction: column;
+}
+
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 1rem;
+
+  a {
+    display: block;
+    transition: opacity 0.15s;
+
+    &:hover {
+      opacity: 0.6;
+    }
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

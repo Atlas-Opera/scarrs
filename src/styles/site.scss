@@ -1,0 +1,36 @@
+// Global site styles in Sass. Kept in Tailwind's `base` layer so Tailwind
+// utilities (btn-navy, text-paper, …) always win over these element rules.
+@use "variables" as *;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    color: $ink;
+    background: $paper;
+    font-family: var(--font-sans);
+    font-size: var(--text-copy);
+    letter-spacing: $tracking-4;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid $navy;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

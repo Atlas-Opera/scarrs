@@ -1,0 +1,21 @@
+const singleton = (S, type, title) =>
+  S.listItem().title(title).id(type).child(S.document().schemaType(type).documentId(type).title(title));
+
+// Studio sidebar.
+export const structure = (S) =>
+  S.list()
+    .title("Content")
+    .items([
+      singleton(S, "siteSettings", "Site settings"),
+      singleton(S, "homePage", "Home page"),
+      S.documentTypeListItem("page").title("Pages"),
+      singleton(S, "menuPage", "Menus"),
+      S.documentTypeListItem("pressItem").title("Press"),
+      S.divider(),
+      S.documentTypeListItem("product").title("Merch"),
+      S.documentTypeListItem("productCategory").title("Merch categories"),
+      S.documentTypeListItem("order").title("Orders"),
+      S.divider(),
+      S.documentTypeListItem("contactForm").title("Contact forms"),
+      S.documentTypeListItem("formSubmission").title("Form submissions"),
+    ]);

@@ -1,0 +1,180 @@
+@use "../styles/variables" as *;
+@use "../styles/mixins" as *;
+
+// One screen tall grid. The logo has its own cells; each image is capped to
+// a share of its cell (--s) in both directions, so it can't reach the logo
+// and it scales down with the screen.
+.stage {
+  // Grid size and logo position come from the component (they depend on how
+  // many images there are). Phone values end in -m.
+  --gc: var(--cols-m);
+  --gr: var(--rows-m);
+  --pad-top: 64px; // room for the Order / Menu bar
+  --pad-x: 10px;
+  --pad-bottom: 10px;
+
+  // Size of one cell, used to cap image sizes.
+  --cw: calc((100vw - 2 * var(--pad-x)) / var(--gc));
+  --ch: calc((100svh - var(--pad-top) - var(--pad-bottom)) / var(--gr));
+
+  display: grid;
+  grid-template-columns: repeat(var(--gc), 1fr);
+  grid-template-rows: repeat(var(--gr), 1fr);
+  height: 100svh;
+  padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
+  overflow: hidden;
+
+  @include md {
+    --gc: var(--cols);
+    --gr: var(--rows);
+    --pad-top: 72px;
+    --pad-x: 16px;
+    --pad-bottom: 16px;
+  }
+
+  // Wide screens: the Order / Menu buttons only cover the (always empty)
+  // top-right corner, so the grid can start near the top of the screen.
+  @media (min-width: 1280px) {
+    --pad-top: 16px;
+  }
+}
+
+.logo {
+  --span: var(--logo-span-m);
+  grid-row: var(--logo-row-m);
+  grid-column: var(--logo-col-m);
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+
+  @include md {
+    --span: var(--logo-span);
+    grid-row: var(--logo-row);
+    grid-column: var(--logo-col);
+  }
+
+  // Width from the aspect ratio (--ar), so it never depends on the file's size.
+  img {
+    width: min(calc(var(--cw) * var(--span) * 0.86), calc(var(--ch) * 0.86 * var(--ar)));
+    height: auto;
+  }
+}
+
+.item {
+  // Image size: a share (--S) of the cell, using the image's aspect ratio (--ar).
+  // Top-row images are also capped in height (--hcap) so they stay below the header.
+  // --wcap / --hcap keep specific images from spreading into the empty corner
+  // or toward the logo.
+  --w: min(
+    calc(var(--cw) * var(--S)),
+    calc(var(--ch) * var(--S) * var(--ar)),
+    calc(var(--ch) * var(--hcap-m, 99) * var(--ar)),
+    calc(var(--cw) * var(--wcap-m, 99))
+  );
+  --h: calc(var(--w) / var(--ar));
+
+  grid-row: var(--row-m);
+  grid-column: var(--col-m);
+  justify-self: var(--jx-m, center);
+  align-self: var(--ay-m, center);
+  min-width: 0;
+  min-height: 0;
+  // Outward margins (set per image) push big images off the screen edge and
+  // keep them clear of the logo.
+  margin: var(--mt-m, 0) var(--mr-m, 0) var(--mb-m, 0) var(--ml-m, 0);
+  // Editor nudges (Move left/right, up/down), already limited to safe space.
+  transform: translate(var(--tx-m, 0px), var(--ty-m, 0px));
+  rotate: var(--r, 0deg);
+  animation: float 6s ease-in-out infinite alternate;
+
+  @include md {
+    --w: min(
+      calc(var(--cw) * var(--S)),
+      calc(var(--ch) * var(--S) * var(--ar)),
+      calc(var(--ch) * var(--hcap, 99) * var(--ar)),
+      calc(var(--cw) * var(--wcap, 99))
+    );
+    grid-row: var(--row);
+    grid-column: var(--col);
+    justify-self: var(--jx, center);
+    align-self: var(--ay, center);
+    margin: var(--mt, 0) var(--mr, 0) var(--mb, 0) var(--ml, 0);
+    transform: translate(var(--tx, 0px), var(--ty, 0px));
+  }
+
+  &:hover,
+  &:focus-within {
+    z-index: 3;
+    animation-play-state: paused;
+  }
+
+  &:hover .caption,
+  &:focus-within .caption {
+    opacity: 1;
+  }
+}
+
+.desktopOnly {
+  display: none;
+
+  @include md {
+    display: block;
+  }
+}
+
+.mobileOnly {
+  @include md {
+    display: none;
+  }
+}
+
+.link {
+  display: block;
+}
+
+// Wraps the image so the caption can sit over its bottom edge,
+// keeping everything inside the cell.
+.frame {
+  position: relative;
+  display: block;
+
+  img {
+    display: block;
+    width: var(--w);
+    max-width: none;
+    height: auto;
+  }
+}
+
+.caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 4px 6px;
+  background: rgba(255, 255, 255, 0.92);
+  font-size: var(--text-fine);
+  letter-spacing: $tracking-6;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+// Gentle drift. Uses `translate` so it doesn't fight the `rotate` tilt.
+@keyframes float {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: var(--dx, 4px) var(--dy, -6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item {
+    animation: none;
+  }
+}
