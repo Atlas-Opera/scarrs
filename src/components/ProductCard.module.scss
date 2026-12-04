@@ -17,14 +17,15 @@
   letter-spacing: 0.01em;
 }
 
-// Square on narrow cards, never taller than 230px; cropped to fill.
+// Square on narrow cards, never taller than 230px; the whole photo is shown
+// (fitted inside, not cropped).
 .image {
   display: block;
   aspect-ratio: 1;
   width: 100%;
   height: auto;
   max-height: 230px;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .footer {
