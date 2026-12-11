@@ -7,8 +7,8 @@ export const order = defineType({
   type: "document",
   readOnly: true,
   fields: [
-    defineField({ name: "stripeSessionId", type: "string" }),
-    defineField({ name: "createdAt", type: "datetime" }),
+    defineField({ name: "orderNumber", title: "Order number", type: "string" }),
+    defineField({ name: "createdAt", title: "Date", type: "datetime" }),
     defineField({ name: "status", type: "string" }),
     defineField({ name: "fulfillment", type: "string", description: "pickup or shipped" }),
     defineField({ name: "customerName", type: "string" }),
@@ -16,7 +16,6 @@ export const order = defineType({
     defineField({ name: "customerPhone", type: "string" }),
     defineField({ name: "shippingAddress", type: "text", rows: 4 }),
     defineField({ name: "notes", type: "text", rows: 3 }),
-    defineField({ name: "total", title: "Total (USD)", type: "number" }),
     defineField({
       name: "items",
       type: "array",
@@ -27,10 +26,10 @@ export const order = defineType({
           fields: [
             defineField({ name: "product", type: "reference", to: [{ type: "product" }], weak: true }),
             defineField({ name: "title", type: "string" }),
-            defineField({ name: "variantKey", type: "string" }),
-            defineField({ name: "variantLabel", type: "string" }),
+            defineField({ name: "variantKey", type: "string", hidden: true }),
+            defineField({ name: "variantLabel", title: "Size / option", type: "string" }),
             defineField({ name: "quantity", type: "number" }),
-            defineField({ name: "unitPrice", type: "number" }),
+            defineField({ name: "unitPrice", title: "Unit price (USD)", type: "number" }),
           ],
           preview: {
             select: { title: "title", label: "variantLabel", qty: "quantity" },
@@ -39,12 +38,19 @@ export const order = defineType({
         }),
       ],
     }),
+    defineField({ name: "subtotal", title: "Subtotal (USD)", type: "number" }),
+    defineField({ name: "shippingCost", title: "Shipping (USD)", type: "number" }),
+    defineField({ name: "tax", title: "Sales tax (USD)", type: "number" }),
+    defineField({ name: "total", title: "Total (USD)", type: "number" }),
+    defineField({ name: "customerEmailSent", title: "Confirmation emailed to customer", type: "boolean" }),
+    defineField({ name: "storeEmailSent", title: "Notification emailed to the restaurant", type: "boolean" }),
+    defineField({ name: "stripeSessionId", title: "Stripe checkout session", type: "string" }),
   ],
   orderings: [{ title: "Newest", name: "newest", by: [{ field: "createdAt", direction: "desc" }] }],
   preview: {
-    select: { name: "customerName", total: "total", date: "createdAt", fulfillment: "fulfillment" },
-    prepare: ({ name, total, date, fulfillment }) => ({
-      title: `${name || "Customer"} · $${total ?? 0}`,
+    select: { number: "orderNumber", name: "customerName", total: "total", date: "createdAt", fulfillment: "fulfillment" },
+    prepare: ({ number, name, total, date, fulfillment }) => ({
+      title: `${number ? `${number} · ` : ""}${name || "Customer"} · $${total ?? 0}`,
       subtitle: `${date ? new Date(date).toLocaleString() : ""} · ${fulfillment || ""}`,
     }),
   },

@@ -9,7 +9,7 @@ import { schemaTypes, singletonTypes } from "./src/sanity/schemaTypes";
 import { structure } from "./src/sanity/structure";
 
 // Records the site writes itself: editors can read and remove, not create or edit.
-const siteWrittenTypes = ["order", "formSubmission"];
+const siteWrittenTypes = ["order", "stockMovement", "formSubmission"];
 
 export default defineConfig({
   basePath: "/studio",

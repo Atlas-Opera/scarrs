@@ -13,6 +13,13 @@ export const formSubmission = defineType({
     defineField({ name: "pageUrl", type: "string" }),
     defineField({ name: "emailSent", type: "boolean" }),
     defineField({
+      name: "spam",
+      title: "Marked as spam",
+      description: "Had several links, so it wasn't emailed. Check it under Form submissions → Spam.",
+      type: "boolean",
+    }),
+    defineField({ name: "ipHash", type: "string", hidden: true }),
+    defineField({
       name: "answers",
       type: "array",
       of: [
@@ -31,9 +38,9 @@ export const formSubmission = defineType({
   ],
   orderings: [{ title: "Newest", name: "newest", by: [{ field: "submittedAt", direction: "desc" }] }],
   preview: {
-    select: { title: "formTitle", date: "submittedAt", first: "answers.0.value" },
-    prepare: ({ title, date, first }) => ({
-      title: `${title || "Form"}: ${first || ""}`,
+    select: { title: "formTitle", date: "submittedAt", first: "answers.0.value", spam: "spam" },
+    prepare: ({ title, date, first, spam }) => ({
+      title: `${spam ? "[Spam] " : ""}${title || "Form"}: ${first || ""}`,
       subtitle: date ? new Date(date).toLocaleString() : "",
     }),
   },

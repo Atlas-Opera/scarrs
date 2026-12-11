@@ -44,7 +44,7 @@ export const homePage = defineType({
               type: "number",
               initialValue: 0,
               description:
-                "Fine-tune the position: -50 to 50 (% of its space). Negative moves left, positive moves right. Images never move onto the logo.",
+                "Desktop only. Fine-tune the position: -50 to 50 (% of its space). Negative moves left, positive moves right. Images never move onto the logo.",
               validation: (r) => r.min(-50).max(50).integer(),
             }),
             defineField({
@@ -52,7 +52,7 @@ export const homePage = defineType({
               title: "Move up / down",
               type: "number",
               initialValue: 0,
-              description: "-50 to 50. Negative moves up, positive moves down. Nothing goes behind the Order / Menu buttons.",
+              description: "Desktop only. -50 to 50. Negative moves up, positive moves down. Nothing goes behind the Order / Menu buttons.",
               validation: (r) => r.min(-50).max(50).integer(),
             }),
             urlString("link", "Links to"),

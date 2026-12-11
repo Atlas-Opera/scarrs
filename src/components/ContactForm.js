@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FILE_ACCEPT, fileProblem } from "@/lib/formFiles";
+
+// Must match HONEYPOT in src/app/api/forms/submit/route.js.
+const HONEYPOT = "hp_x7_field";
 
 // Renders a contact form defined in Sanity and posts it to /api/forms/submit.
 // Look follows Figma frame 24: small title, light-bordered fields with the
@@ -9,6 +12,11 @@ import { FILE_ACCEPT, fileProblem } from "@/lib/formFiles";
 export function ContactForm({ form }) {
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error
   const [error, setError] = useState(null);
+  // When the form appeared: submissions faster than a person could type are dropped (see the submit route).
+  const shownAt = useRef(0);
+  useEffect(() => {
+    shownAt.current = Date.now();
+  }, []);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -36,7 +44,8 @@ export function ContactForm({ form }) {
     }
     payload.append("formId", form._id);
     payload.append("answers", JSON.stringify(answers));
-    payload.append("company", data.get("company") || ""); // honeypot
+    payload.append(HONEYPOT, data.get(HONEYPOT) || "");
+    payload.append("elapsed", String(shownAt.current ? Date.now() - shownAt.current : 0));
     payload.append("pageUrl", window.location.pathname);
     try {
       const res = await fetch("/api/forms/submit", { method: "POST", body: payload });
@@ -60,10 +69,11 @@ export function ContactForm({ form }) {
   return (
     <form onSubmit={handleSubmit} className="relative flex flex-col gap-4">
       {form.title && <h3 className="text-fine tracking-[0.04em]">{form.title}</h3>}
-      {/* Honeypot: hidden from people, bots tend to fill it in. */}
-      <div aria-hidden="true" className="absolute -left-[9999px]">
+      {/* Honeypot: hidden from people (and screen readers), bots fill it in. The
+          name is one browsers won't autofill, so real visitors never trip it. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label>
-          Company <input type="text" name="company" tabIndex={-1} autoComplete="off" />
+          Leave this empty <input type="text" name={HONEYPOT} tabIndex={-1} autoComplete="off" />
         </label>
       </div>
       {/* items-end: fields with a label above (dates, dropdowns) line up with plain boxes beside them. */}

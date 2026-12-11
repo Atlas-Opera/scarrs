@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { urlFor } from "@/sanity/image";
+import { FloatingHover } from "./FloatingHover";
 import styles from "./FloatingImages.module.scss";
 import { SmartLink } from "./SmartLink";
 
@@ -18,10 +19,12 @@ function desktopGrid(n) {
     n <= 7 ? { cols: 3, logoCols: [2, 2] } : n <= 9 ? { cols: 4, logoCols: [2, 3] } : { cols: 5, logoCols: [2, 4] };
   return { ...g, rows: 3, logoRow: 2, blocked: [[1, g.cols]] };
 }
+// Phones show at most 8 images (any extra are desktop-only), so no image is
+// left alone on a row.
+const MOBILE_MAX = 8;
 function mobileGrid(n) {
-  if (n <= 6) return { cols: 2, rows: 4, logoRow: 2, logoCols: [1, 2] };
-  if (n <= 8) return { cols: 2, rows: 5, logoRow: 3, logoCols: [1, 2] };
-  return { cols: 2, rows: 6, logoRow: 3, logoCols: [1, 2] };
+  if (Math.min(n, MOBILE_MAX) <= 6) return { cols: 2, rows: 4, logoRow: 2, logoCols: [1, 2] };
+  return { cols: 2, rows: 5, logoRow: 3, logoCols: [1, 2] };
 }
 
 // Free cells ordered so the first few are spread out: start top-left, then
@@ -67,6 +70,15 @@ const BLEED = [0, 0, 0.18, 0, 0, 0.14, 0, 0, 0.16, 0, 0, 0];
 const PLACE = ["start", "center", "end"];
 const TILT = [0, 4, -5, 0, 5, -3, 2, -5, 0, 3, -2, 4];
 
+// Phone variety by grid position, so both sides get a mix. Rows are counted
+// skipping the logo row. Bleeding images alternate sides row by row (left on
+// odd rows, right on even rows); the others sit at different distances from
+// their edge. Width is a share of the image's space; up/down is -1 top … 1 bottom.
+const MOBILE_ROW_WIDTH = [1.02, 0.86, 1.06, 0.8, 1, 0.9];
+const MOBILE_ROW_BLEED = [0.24, 0.2, 0.26, 0.22, 0.2, 0.24];
+const MOBILE_ROW_IN = [0.25, 0.6, 0.1, 0.45, 0.35, 0.7];
+const MOBILE_ROW_UPDOWN = [-0.5, 0.7, -0.9, 0.4, 0.8, -0.6];
+
 // Beside the logo (left/right), an image never reaches past 90% of its cell.
 const LIMIT = 0.9;
 // Above/below the logo, an image may use almost its whole row height (the
@@ -88,9 +100,43 @@ const slack = (len, cell, bleed, limit) =>
 //    never the logo row), limited up/down toward the logo.
 // ox/oy are the editor's nudges (fractions of a cell). Moves toward the logo
 // are limited to the clear space left, so a nudge can never reach the logo.
-function placement(g, [r, c], i, bleed, suffix, ox = 0, oy = 0) {
+function placement(g, [r, c], i, bleed, suffix, ox = 0, oy = 0, size = 1) {
   const out = {};
   const set = (k, v) => (out[`--${k}${suffix}`] = v);
+
+  // Phones: uneven on purpose. Sizes vary, each image sits at a different spot
+  // in its space, and some hang off the left/right screen edge. Images never
+  // cross into the neighbouring column or another row, so none overlap.
+  // Desktop nudges don't apply here.
+  if (suffix === "-m") {
+    const row = r < g.logoRow ? r - 1 : r - 2; // 0-based, skipping the logo row
+    const k = row % MOBILE_ROW_WIDTH.length;
+    const bleeds = (row + c) % 2 === 1; // left on rows 0,2,4…; right on rows 1,3…
+    const factor = Math.min(1.12, Math.max(0.9, size / 0.9));
+    // A bleeding image may be wider than its space: its inner edge stays clear.
+    const wcap = bleeds
+      ? Math.min(1.12, MOBILE_ROW_WIDTH[k] * factor)
+      : Math.min(0.88, MOBILE_ROW_WIDTH[(k + 1) % MOBILE_ROW_WIDTH.length] * 0.92 * factor);
+    const outward = c === 1 ? -1 : 1;
+    (set("jx", c === 1 ? "start" : "end"), set("ay", "center"), set("wcap", wcap.toFixed(3)), set("hcap", 0.8));
+    if (bleeds) {
+      // Hang off the outer edge, but never reach past 88% of its space inward.
+      const b = MOBILE_ROW_BLEED[k];
+      set("tx", `calc(${outward} * max(var(--w) * ${b}, var(--w) - var(--cw) * 0.88))`);
+    } else {
+      // Slide in from the edge by a share of the free room.
+      set("tx", `calc(${-outward} * max(0px, var(--cw) * 0.88 - var(--w)) * ${MOBILE_ROW_IN[k]})`);
+    }
+    // Up/down within its own row; rows next to the logo always lean away from it.
+    let v = MOBILE_ROW_UPDOWN[k] * (c === 1 ? 1 : -1);
+    if (r === g.logoRow - 1) v = -Math.abs(v);
+    if (r === g.logoRow + 1) v = Math.abs(v);
+    // The top row leans up and the bottom row down, so they never close in on the next row.
+    if (r === 1) v = -Math.abs(v) * 0.6;
+    if (r === g.rows) v = Math.abs(v) * 0.6;
+    set("ty", `calc((var(--ch) * 0.84 - var(--h)) * ${v / 2})`);
+    return out;
+  }
   const nx = `calc(${ox} * var(--cw))`;
   const ny = `calc(${oy} * var(--ch))`;
   const share = (len) => `calc(-1 * var(${len}) * ${bleed})`;
@@ -153,10 +199,12 @@ export function FloatingImages({ images = [], logo, logoDims, siteTitle }) {
 
   return (
     <section
+      id="home-stage"
       className={styles.stage}
       style={{ ...gridVars(desk, ""), ...gridVars(mob, "-m") }}
       aria-label="Scarr's Pizza"
     >
+      <FloatingHover stageId="home-stage" />
       <h1 className={styles.logo} style={{ "--ar": logoDims ? logoDims.width / logoDims.height : 2 }}>
         {logo?.asset ? (
           <Image
@@ -183,7 +231,7 @@ export function FloatingImages({ images = [], logo, logoDims, siteTitle }) {
         const oy = (item.offsetY || 0) / 100;
         const style = {
           ...(d ? { "--row": d[0], "--col": d[1], ...placement(desk, d, i, bleed, "", ox, oy) } : {}),
-          ...(m ? { "--row-m": m[0], "--col-m": m[1], ...placement(mob, m, i, bleed, "-m", ox, oy) } : {}),
+          ...(m ? { "--row-m": m[0], "--col-m": m[1], ...placement(mob, m, i, bleed, "-m", 0, 0, size) } : {}),
           "--S": size,
           "--ar": item.dims ? item.dims.width / item.dims.height : 1,
           "--r": `${TILT[i % TILT.length]}deg`,
@@ -194,7 +242,7 @@ export function FloatingImages({ images = [], logo, logoDims, siteTitle }) {
         };
         const hide = !m ? styles.desktopOnly : !d ? styles.mobileOnly : "";
         const frame = (
-          <span className={styles.frame}>
+          <span className={styles.frame} data-hover-frame>
             <Image
               src={urlFor(item.image).width(1600).url()}
               alt={item.alt || ""}

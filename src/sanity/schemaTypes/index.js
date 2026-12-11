@@ -8,6 +8,7 @@ import { pressItem } from "./documents/pressItem";
 import { product } from "./documents/product";
 import { productCategory } from "./documents/productCategory";
 import { siteSettings } from "./documents/siteSettings";
+import { stockMovement } from "./documents/stockMovement";
 import { menuLink } from "./objects/links";
 import { richText, simpleText } from "./objects/text";
 
@@ -27,6 +28,7 @@ export const schemaTypes = [
   product,
   productCategory,
   order,
+  stockMovement,
   contactForm,
   formSubmission,
 ];

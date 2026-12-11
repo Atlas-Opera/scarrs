@@ -67,14 +67,14 @@ export default async function Page({ params }) {
           {/* Figma frame 21: top image above the text, touching the top of the
               screen; side images beside the text, right ones touching the right edge. */}
           <div className={`grid items-start gap-8 md:gap-10 ${cols}`}>
-            {left.length > 0 && <ImageStack images={left} />}
+            {left.length > 0 && <ImageStack images={left} from="left" />}
             <div className="flex min-w-0 flex-col gap-8">
-              <ImageRow images={at("top")} eager className="md:-mt-[136px]" />
+              <ImageRow images={at("top")} eager from="top" className="md:-mt-[136px]" />
               <RichText value={page.body} className="type-body flex flex-col gap-5" />
             </div>
-            {right.length > 0 && <ImageStack images={right} className="md:-mr-9" />}
+            {right.length > 0 && <ImageStack images={right} from="right" className="md:-mr-9" />}
           </div>
-          <ImageRow images={at("bottom")} />
+          <ImageRow images={at("bottom")} from="bottom" scroll />
         </>
       )}
     </PageShell>
@@ -82,7 +82,8 @@ export default async function Page({ params }) {
 }
 
 // Top / bottom images sit side by side; left / right images stack.
-function ImageRow({ images, eager = false, className = "" }) {
+// `from`: the edge the images slide in from (see .reveal-* in globals.css).
+function ImageRow({ images, eager = false, from, scroll = false, className = "" }) {
   if (!images.length) return null;
   return (
     <div className={`flex flex-col gap-4 md:flex-row ${className}`}>
@@ -96,14 +97,15 @@ function ImageRow({ images, eager = false, className = "" }) {
           sizes={`(min-width: 768px) ${Math.round(45 / images.length)}vw, 100vw`}
           loading={eager && i === 0 ? "eager" : undefined}
           fetchPriority={eager && i === 0 ? "high" : undefined}
-          className="h-auto w-full min-w-0 flex-1 object-cover"
+          className={`h-auto w-full min-w-0 flex-1 object-cover reveal-${from}${scroll ? " reveal-scroll" : ""}`}
+          style={{ "--rd": `${i * 120}ms` }}
         />
       ))}
     </div>
   );
 }
 
-function ImageStack({ images, className = "" }) {
+function ImageStack({ images, from, className = "" }) {
   return (
     <div className={`flex flex-col gap-4 ${className}`}>
       {images.map((img, i) => (
@@ -116,7 +118,9 @@ function ImageStack({ images, className = "" }) {
           width={1000}
           height={1250}
           sizes="(min-width: 768px) 40vw, 100vw"
-          className="h-auto w-full"
+          // The first one is on screen at load; later ones animate as they scroll in.
+          className={`h-auto w-full reveal-${from}${i > 0 ? " reveal-scroll" : ""}`}
+          style={{ "--rd": `${150 + i * 120}ms` }}
         />
       ))}
     </div>

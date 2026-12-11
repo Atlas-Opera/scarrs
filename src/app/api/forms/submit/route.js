@@ -1,9 +1,42 @@
+import { createHash } from "node:crypto";
+import { EMAIL_RE, sendEmail } from "@/lib/email";
+import { formSubmissionEmail } from "@/lib/formEmail";
 import { fileProblem } from "@/lib/formFiles";
 import { FORM_QUERY } from "@/sanity/queries";
 import { writeClient } from "@/sanity/writeClient";
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const bad = (error, status = 400) => Response.json({ error }, { status });
+// Looks like it worked, so bots don't learn to adapt; nothing is saved or emailed.
+const fakeOk = () => Response.json({ ok: true });
+
+// Spam protection (in order):
+// 1. Honeypot: a hidden field only bots fill in → dropped.
+// 2. Too fast: sent less than 3 seconds after the form appeared (or by a bot
+//    posting here directly, without the form) → dropped.
+// 3. Too many: more than 5 messages from one connection in 10 minutes → refused.
+// 4. Spammy content (3+ links or link markup) → saved under Form submissions →
+//    Spam, with no email, so a real message is never lost.
+const HONEYPOT = "hp_x7_field"; // must match components/ContactForm.js
+const MIN_MS = 3000;
+const RATE = { count: 5, minutes: 10 };
+
+function connectionId(request) {
+  const ip = (request.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
+  // Stored only as a one-way hash, never the address itself.
+  return createHash("sha256")
+    .update(`${ip}:${process.env.SANITY_REVALIDATE_SECRET || "scarrs"}`)
+    .digest("hex")
+    .slice(0, 24);
+}
+
+function looksSpammy(answers) {
+  const text = answers
+    .filter((a) => !a.url)
+    .map((a) => a.value)
+    .join("\n");
+  const links = (text.match(/https?:\/\/|www\./gi) || []).length;
+  return links >= 3 || /<a\s+href|\[url[=\]]/i.test(text);
+}
 
 // Receives a contact form (multipart form data, so files can come along),
 // checks it against the form's fields in Sanity, uploads any files to Sanity,
@@ -17,8 +50,16 @@ export async function POST(request) {
     return bad("Invalid request");
   }
 
-  // Honeypot filled in: pretend it worked so bots don't retry.
-  if (data.get("company")) return Response.json({ ok: true });
+  if (data.get(HONEYPOT) || data.get("company")) return fakeOk();
+  if (!(Number(data.get("elapsed")) >= MIN_MS)) return fakeOk();
+
+  const ipHash = connectionId(request);
+  const since = new Date(Date.now() - RATE.minutes * 60_000).toISOString();
+  const recent = await writeClient.fetch(
+    `count(*[_type == "formSubmission" && ipHash == $ipHash && submittedAt > $since])`,
+    { ipHash, since },
+  );
+  if (recent >= RATE.count) return bad("You've sent a few messages already. Please try again in a little while.", 429);
 
   const formId = data.get("formId");
   const form = typeof formId === "string" ? await writeClient.fetch(FORM_QUERY, { id: formId }) : null;
@@ -34,7 +75,6 @@ export async function POST(request) {
   // Check everything first; upload files only once the whole form is valid.
   const answers = [];
   const uploads = [];
-  let replyTo;
 
   for (const field of form.fields || []) {
     if (field.type === "file") {
@@ -63,7 +103,6 @@ export async function POST(request) {
     if (field.required && empty) return bad(`Please fill in "${field.label}"`);
     if (field.type === "email" && value) {
       if (!EMAIL_RE.test(value)) return bad(`"${field.label}" doesn't look like an email address`);
-      replyTo ??= value;
     }
     if (field.type === "url" && value && !/^https?:\/\/\S+\.\S+/i.test(value)) {
       return bad(`"${field.label}" should be a full link starting with https://`);
@@ -71,7 +110,13 @@ export async function POST(request) {
     if (field.type === "select" && value && !(field.options || []).includes(value)) {
       return bad(`Please choose an option for "${field.label}"`);
     }
-    answers.push({ _key: field._key, _type: "answer", label: field.label, value, ...(field.type === "url" && value ? { url: value } : {}) });
+    answers.push({
+      _key: field._key,
+      _type: "answer",
+      label: field.label,
+      value,
+      ...(field.type === "url" && value ? { url: value } : {}),
+    });
   }
 
   // Upload files to Sanity; the submission links to them so they open from the studio.
@@ -99,7 +144,8 @@ export async function POST(request) {
   const order = new Map((form.fields || []).map((f, i) => [f._key, i]));
   answers.sort((a, b) => order.get(a._key) - order.get(b._key));
 
-  const emailSent = await sendEmail({ form, answers, replyTo });
+  const spam = looksSpammy(answers);
+  const emailSent = spam ? false : await sendSubmissionEmail({ form, answers });
 
   try {
     await writeClient.create({
@@ -109,50 +155,31 @@ export async function POST(request) {
       submittedAt: new Date().toISOString(),
       pageUrl: typeof data.get("pageUrl") === "string" ? data.get("pageUrl").slice(0, 300) : undefined,
       emailSent,
+      ipHash,
+      ...(spam ? { spam: true } : {}),
       answers: answers.map(({ url, ...a }) => a),
     });
   } catch (err) {
     console.error("Saving form submission failed", err);
-    if (!emailSent) return bad("Could not send your message. Please try again.", 500);
+    if (!emailSent && !spam) return bad("Could not send your message. Please try again.", 500);
   }
 
   return Response.json({ ok: true });
 }
 
-// Email through Resend (resend.com). Skipped when not configured; submissions
-// are still saved in Sanity either way.
-async function sendEmail({ form, answers, replyTo }) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.FORM_FROM_EMAIL;
-  const to = (form.recipients || []).filter((r) => EMAIL_RE.test(r));
-  if (!apiKey || !from || !to.length) return false;
-
-  const esc = (s) =>
-    String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const cell = (a) =>
-    a.url ? `<a href="${esc(a.url)}">${esc(a.value)}</a>` : esc(a.value).replace(/\n/g, "<br>");
-  const html = `<h2>${esc(form.title)}</h2><table cellpadding="6">${answers
-    .map((a) => `<tr><td valign="top"><strong>${esc(a.label)}</strong></td><td>${cell(a)}</td></tr>`)
-    .join("")}</table>`;
-  const text = answers.map((a) => `${a.label}: ${a.value}${a.url ? ` (${a.url})` : ""}`).join("\n");
-
+// Email to the form's recipients, with hidden copies to Site settings → Email
+// copies (through Resend; see lib/email.js). If the form has no recipients the
+// copies get it directly. Submissions are saved in Sanity either way.
+async function sendSubmissionEmail({ form, answers }) {
+  let copies = [];
+  let replyTo;
   try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from,
-        to,
-        subject: `New ${form.title} submission`,
-        html,
-        text,
-        ...(replyTo ? { reply_to: replyTo } : {}),
-      }),
-    });
-    if (!res.ok) console.error("Resend error", res.status, await res.text());
-    return res.ok;
+    const settings = await writeClient.fetch(`*[_id == "siteSettings"][0]{ customerEmailCopies, storeEmail }`);
+    copies = settings?.customerEmailCopies || [];
+    replyTo = settings?.storeEmail;
   } catch (err) {
-    console.error("Resend request failed", err);
-    return false;
+    console.error("Loading email settings failed", err);
   }
+  const recipients = form.recipients?.length ? form.recipients : copies;
+  return sendEmail({ to: recipients, bcc: copies, replyTo, ...formSubmissionEmail(form, answers) });
 }

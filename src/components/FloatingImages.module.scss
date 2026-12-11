@@ -50,7 +50,7 @@
   margin: 0;
   text-align: center;
   position: relative;
-  z-index: 2;
+  z-index: 5; // always above the images, even a hovered one
 
   @include md {
     --span: var(--logo-span);
@@ -110,6 +110,10 @@
   &:hover,
   &:focus-within {
     z-index: 3;
+
+    .frame {
+      transform: translate(var(--mx, 0px), var(--my, 0px)) scale(1.04);
+    }
     animation-play-state: paused;
   }
 
@@ -142,6 +146,10 @@
 .frame {
   position: relative;
   display: block;
+  // Hover: lean toward the cursor (--mx/--my set by FloatingHover) and grow a little.
+  transform: translate(var(--mx, 0px), var(--my, 0px));
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
+  will-change: transform;
 
   img {
     display: block;

@@ -1,10 +1,14 @@
 import { revalidateTag } from "next/cache";
+import { EMAIL_RE, sendEmail } from "@/lib/email";
+import { buildOrder, customerEmail, storeEmail } from "@/lib/orders";
 import { getStripe } from "@/lib/stripe";
 import { writeClient } from "@/sanity/writeClient";
 
-// Stripe calls this after a payment. It saves the order in Sanity and lowers
-// stock, in one transaction. The order's _id is based on the Stripe session id,
-// so if Stripe sends the same event twice the second one is ignored.
+// Stripe calls this after a payment. In one transaction it saves the order,
+// lowers stock, and writes an Inventory log entry per item. The order's _id is
+// based on the Stripe session id, so if Stripe sends the same event twice the
+// second one is ignored (and no emails go out twice). Then it emails the
+// customer a confirmation and the restaurant a notification.
 export async function POST(request) {
   const signature = request.headers.get("stripe-signature");
   const payload = await request.text();
@@ -29,43 +33,21 @@ export async function POST(request) {
     expand: ["data.price.product"],
   });
 
-  const items = lineItems.map((li) => {
-    const meta = li.price?.product?.metadata || {};
-    return {
-      _key: li.id.slice(-12),
-      _type: "orderItem",
-      product: meta.productId ? { _type: "reference", _ref: meta.productId, _weak: true } : undefined,
-      title: li.description,
-      variantKey: meta.variantKey,
-      variantLabel: meta.variantLabel,
-      quantity: li.quantity,
-      unitPrice: (li.price?.unit_amount ?? 0) / 100,
-    };
-  });
+  const productIds = [...new Set(lineItems.map((li) => li.price?.product?.metadata?.productId).filter(Boolean))];
+  const [products, settings] = await Promise.all([
+    writeClient.fetch(`*[_id in $ids]{ _id, title, variants[]{ _key, label, stock } }`, { ids: productIds }),
+    writeClient.fetch(
+      `*[_id == "siteSettings"][0]{ siteTitle, pickupAddress, storePhone, storeEmail, orderEmails, customerEmailCopies, lowStockThreshold }`,
+    ),
+  ]);
 
-  const shipping = session.collected_information?.shipping_details;
-  const notes = session.custom_fields?.find((f) => f.key === "notes")?.text?.value;
+  const { order, movements, stockPatches, stockAfter } = buildOrder(session, lineItems, products);
 
-  const tx = writeClient.transaction().create({
-    _id: `order-${session.id}`,
-    _type: "order",
-    stripeSessionId: session.id,
-    createdAt: new Date(session.created * 1000).toISOString(),
-    status: "paid",
-    fulfillment: session.metadata?.fulfillment || "pickup",
-    customerName: session.customer_details?.name,
-    customerEmail: session.customer_details?.email,
-    customerPhone: session.customer_details?.phone,
-    shippingAddress: shipping ? formatAddress(shipping) : undefined,
-    notes,
-    total: (session.amount_total ?? 0) / 100,
-    items,
-  });
-
-  for (const item of items) {
-    if (!item.product?._ref || !item.variantKey) continue;
-    tx.patch(item.product._ref, (p) => p.dec({ [`variants[_key=="${item.variantKey}"].stock`]: item.quantity }));
+  const tx = writeClient.transaction().create(order);
+  for (const p of stockPatches) {
+    tx.patch(p.productId, (patch) => patch.dec({ [`variants[_key=="${p.variantKey}"].stock`]: p.quantity }));
   }
+  for (const m of movements) tx.create(m);
 
   try {
     await tx.commit();
@@ -75,13 +57,26 @@ export async function POST(request) {
     console.error("Saving order failed", err);
     return new Response("Failed to save order", { status: 500 }); // Stripe will retry.
   }
-
   revalidateTag("products", "max");
-  return Response.json({ received: true });
-}
 
-function formatAddress({ name, address: a }) {
-  return [name, a?.line1, a?.line2, [a?.city, a?.state, a?.postal_code].filter(Boolean).join(" "), a?.country]
-    .filter(Boolean)
-    .join("\n");
+  // Emails. The order is already saved, so a failed email never loses an order;
+  // whether each one went out is recorded on the order.
+  const storeTo = (settings?.orderEmails?.length ? settings.orderEmails : [settings?.storeEmail]).filter((e) =>
+    EMAIL_RE.test(e || ""),
+  );
+  const toCustomer = customerEmail(order, settings);
+  const toStore = storeEmail(order, stockAfter, settings?.lowStockThreshold ?? 3);
+  const [customerSent, storeSent] = await Promise.all([
+    order.customerEmail
+      ? sendEmail({ to: order.customerEmail, replyTo: settings?.storeEmail, ...toCustomer })
+      : Promise.resolve(false),
+    sendEmail({ to: storeTo, bcc: settings?.customerEmailCopies, replyTo: settings?.storeEmail, ...toStore }),
+  ]);
+  try {
+    await writeClient.patch(order._id).set({ customerEmailSent: customerSent, storeEmailSent: storeSent }).commit();
+  } catch (err) {
+    console.error("Recording email status failed", err);
+  }
+
+  return Response.json({ received: true });
 }

@@ -15,7 +15,34 @@ export const structure = (S) =>
       S.documentTypeListItem("product").title("Merch"),
       S.documentTypeListItem("productCategory").title("Merch categories"),
       S.documentTypeListItem("order").title("Orders"),
+      S.documentTypeListItem("stockMovement").title("Inventory log"),
       S.divider(),
       S.documentTypeListItem("contactForm").title("Contact forms"),
-      S.documentTypeListItem("formSubmission").title("Form submissions"),
+      S.listItem()
+        .title("Form submissions")
+        .schemaType("formSubmission")
+        .child(
+          S.list()
+            .title("Form submissions")
+            .items([
+              S.listItem()
+                .title("Inbox")
+                .child(
+                  S.documentList()
+                    .title("Inbox")
+                    .schemaType("formSubmission")
+                    .filter('_type == "formSubmission" && spam != true')
+                    .defaultOrdering([{ field: "submittedAt", direction: "desc" }]),
+                ),
+              S.listItem()
+                .title("Spam")
+                .child(
+                  S.documentList()
+                    .title("Spam")
+                    .schemaType("formSubmission")
+                    .filter('_type == "formSubmission" && spam == true')
+                    .defaultOrdering([{ field: "submittedAt", direction: "desc" }]),
+                ),
+            ]),
+        ),
     ]);

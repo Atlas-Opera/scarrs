@@ -60,7 +60,7 @@ export default async function ProductPage({ params }) {
               width={1200}
               height={1200}
               sizes="(min-width: 768px) 40vw, 100vw"
-              className="h-auto w-full"
+              className="reveal-left h-auto w-full"
               loading="eager"
               fetchPriority="high"
             />
@@ -73,7 +73,7 @@ export default async function ProductPage({ params }) {
               width={1200}
               height={1200}
               sizes="(min-width: 768px) 40vw, 100vw"
-              className="h-auto w-full"
+              className="reveal-left reveal-scroll h-auto w-full"
             />
           ))}
         </div>

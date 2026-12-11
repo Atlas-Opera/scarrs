@@ -15,7 +15,13 @@ export const siteSettings = defineType({
     { name: "shop", title: "Shop" },
   ],
   fields: [
-    defineField({ name: "siteTitle", title: "Site title", type: "string", group: "general", validation: (r) => r.required() }),
+    defineField({
+      name: "siteTitle",
+      title: "Site title",
+      type: "string",
+      group: "general",
+      validation: (r) => r.required(),
+    }),
     defineField({ name: "logo", title: "Store logo", type: "image", group: "general" }),
     defineField({
       name: "siteIcon",
@@ -76,7 +82,11 @@ export const siteSettings = defineType({
               type: "string",
               description: 'Full address, e.g. https://instagram.com/scarrspizza (or "mailto:…" for email).',
               validation: (r) =>
-                r.required().custom((v) => (!v || /^(https?:\/\/|mailto:)/.test(v) ? true : 'Start with "https://" or "mailto:"')),
+                r
+                  .required()
+                  .custom((v) =>
+                    !v || /^(https?:\/\/|mailto:)/.test(v) ? true : 'Start with "https://" or "mailto:"',
+                  ),
             }),
           ],
           preview: {
@@ -91,16 +101,19 @@ export const siteSettings = defineType({
       ],
     }),
     defineField({ name: "storePhone", title: "Store number", type: "string", group: "header" }),
-    defineField({ name: "storeEmail", title: "Store email", type: "string", group: "header" }),
+    defineField({
+      name: "storeEmail",
+      title: "Store email",
+      description: "Shown on the site, and every email the site sends (orders and forms) has replies go here.",
+      type: "string",
+      group: "header",
+    }),
     defineField({
       name: "orderButton",
       title: "Order button",
       type: "object",
       group: "header",
-      fields: [
-        defineField({ name: "label", title: "Button label", type: "string" }),
-        urlString("url", "Button URL"),
-      ],
+      fields: [defineField({ name: "label", title: "Button label", type: "string" }), urlString("url", "Button URL")],
     }),
 
     defineField({
@@ -126,7 +139,13 @@ export const siteSettings = defineType({
       group: "shop",
       initialValue: "35 Orchard St, New York, NY 10012",
     }),
-    defineField({ name: "shippingEnabled", title: "Offer shipping", type: "boolean", group: "shop", initialValue: true }),
+    defineField({
+      name: "shippingEnabled",
+      title: "Offer shipping",
+      type: "boolean",
+      group: "shop",
+      initialValue: true,
+    }),
     defineField({
       name: "shippingFlatRate",
       title: "Flat shipping rate (USD)",
@@ -134,6 +153,32 @@ export const siteSettings = defineType({
       group: "shop",
       initialValue: 9.99,
       validation: (r) => r.min(0),
+    }),
+    defineField({
+      name: "orderEmails",
+      title: "Order notification emails",
+      description: "Who gets an email for each merch order. Empty = the Store email above.",
+      type: "array",
+      group: "shop",
+      of: [defineArrayMember({ type: "string", validation: (r) => r.email() })],
+    }),
+    defineField({
+      name: "customerEmailCopies",
+      title: "Email copies (BCC)",
+      description:
+        "These addresses get a hidden copy of every new order notification and every contact form submission. Customers' own order confirmations aren't copied. Any address works, not just scarrspizza.com. Other recipients don't see them.",
+      type: "array",
+      group: ["general", "shop"],
+      of: [defineArrayMember({ type: "string", validation: (r) => r.email() })],
+    }),
+    defineField({
+      name: "lowStockThreshold",
+      title: "Low stock warning at",
+      description: "Order emails flag a size as low when this many or fewer are left.",
+      type: "number",
+      group: "shop",
+      initialValue: 3,
+      validation: (r) => r.min(0).integer(),
     }),
     defineField({
       name: "salesTaxRate",
