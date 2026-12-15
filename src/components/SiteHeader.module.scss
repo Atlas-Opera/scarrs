@@ -26,12 +26,38 @@
   }
 }
 
+// White bar behind the buttons once you've scrolled a screen down (ScrollBar.js).
+// Full width and as tall as the header strip. Listed first in the header so the
+// buttons and the open menu panel sit on top of it.
+.scrollBar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 0;
+  // Solid behind the buttons, then fades out over the last 20px (no hard edge).
+  height: 70px;
+  background: linear-gradient(to bottom, $paper calc(100% - 20px), rgb(255 255 255 / 0) 100%);
+  translate: 0 -100%;
+  transition: translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  pointer-events: none;
+
+  &[data-show] {
+    translate: 0 0;
+  }
+
+  @include md {
+    height: 76px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
 .menuButton {
   position: relative;
   margin-left: auto; // stays on the right even with no Order button
   z-index: 1;
   padding: 4px 6px;
-  background: $paper;
   font-size: var(--text-copy);
   letter-spacing: $tracking-4;
   text-transform: uppercase;

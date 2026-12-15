@@ -95,6 +95,14 @@ export const contactForm = defineType({
       type: "array",
       of: [defineArrayMember({ type: "string", validation: (r) => r.email() })],
     }),
+    defineField({
+      name: "bcc",
+      title: "Email copies (BCC)",
+      description:
+        "These addresses get a hidden copy of each submission to this form. Any address works, not just scarrspizza.com. Other recipients don't see them.",
+      type: "array",
+      of: [defineArrayMember({ type: "string", validation: (r) => r.email() })],
+    }),
     defineField({ name: "submitLabel", title: "Submit button label", type: "string", initialValue: "Send" }),
     defineField({
       name: "successMessage",

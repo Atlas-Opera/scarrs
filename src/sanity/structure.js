@@ -1,3 +1,5 @@
+import { ToastStock } from "./components/ToastStock";
+
 const singleton = (S, type, title) =>
   S.listItem().title(title).id(type).child(S.document().schemaType(type).documentId(type).title(title));
 
@@ -16,6 +18,7 @@ export const structure = (S) =>
       S.documentTypeListItem("productCategory").title("Merch categories"),
       S.documentTypeListItem("order").title("Orders"),
       S.documentTypeListItem("stockMovement").title("Inventory log"),
+      S.listItem().title("Toast stock").id("toastStock").child(S.component(ToastStock).id("toastStock").title("Toast stock")),
       S.divider(),
       S.documentTypeListItem("contactForm").title("Contact forms"),
       S.listItem()

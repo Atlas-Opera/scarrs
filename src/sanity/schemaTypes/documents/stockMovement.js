@@ -13,7 +13,12 @@ export const stockMovement = defineType({
     defineField({
       name: "reason",
       type: "string",
-      options: { list: [{ title: "Sale", value: "sale" }] },
+      options: {
+        list: [
+          { title: "Sale on the website", value: "sale" },
+          { title: "Updated from Toast", value: "toast" },
+        ],
+      },
     }),
     defineField({ name: "productTitle", title: "Product", type: "string" }),
     defineField({ name: "variantLabel", title: "Size / option", type: "string" }),
@@ -34,12 +39,13 @@ export const stockMovement = defineType({
       after: "stockAfter",
       date: "date",
       customer: "customerName",
+      reason: "reason",
     },
-    prepare: ({ product, variant, change, after, date, customer }) => ({
+    prepare: ({ product, variant, change, after, date, customer, reason }) => ({
       title: `${change > 0 ? "+" : ""}${change ?? 0} · ${product || "Product"}${variant ? ` (${variant})` : ""}`,
       subtitle: [
         after != null ? `${after} left` : null,
-        customer,
+        reason === "toast" ? "from Toast" : customer,
         date ? new Date(date).toLocaleString() : null,
       ]
         .filter(Boolean)

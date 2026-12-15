@@ -164,11 +164,11 @@ export const siteSettings = defineType({
     }),
     defineField({
       name: "customerEmailCopies",
-      title: "Email copies (BCC)",
+      title: "Order email copies (BCC)",
       description:
-        "These addresses get a hidden copy of every new order notification and every contact form submission. Customers' own order confirmations aren't copied. Any address works, not just scarrspizza.com. Other recipients don't see them.",
+        "These addresses get a hidden copy of every new order notification. Customers' own order confirmations aren't copied. Any address works, not just scarrspizza.com. Other recipients don't see them. Contact forms each have their own list, on the form.",
       type: "array",
-      group: ["general", "shop"],
+      group: "shop",
       of: [defineArrayMember({ type: "string", validation: (r) => r.email() })],
     }),
     defineField({
@@ -179,6 +179,15 @@ export const siteSettings = defineType({
       group: "shop",
       initialValue: 3,
       validation: (r) => r.min(0).integer(),
+    }),
+    defineField({
+      name: "discountCodesEnabled",
+      title: "Accept discount codes",
+      description:
+        'Shows an "Add promotion code" box on the checkout page. Create the codes in your Stripe dashboard (Product catalog → Coupons): percent or dollar off, expiry date, usage limit, minimum order.',
+      type: "boolean",
+      group: "shop",
+      initialValue: true,
     }),
     defineField({
       name: "salesTaxRate",

@@ -68,7 +68,9 @@ function sampleOrder(products, fulfillment) {
   });
   const subtotal = items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
   const shippingCost = fulfillment === "shipped" ? 9.99 : 0;
-  const tax = Math.round((subtotal + shippingCost) * 0.08875 * 100) / 100;
+  // The shipped sample uses a 10%-off discount code, to show how it looks.
+  const discount = fulfillment === "shipped" ? Math.round(subtotal * 10) / 100 : 0;
+  const tax = Math.round((subtotal - discount + shippingCost) * 0.08875 * 100) / 100;
   const order = {
     orderNumber: orderNumber("cs_test_sample_a1b2c3d4"),
     fulfillment,
@@ -79,9 +81,10 @@ function sampleOrder(products, fulfillment) {
       fulfillment === "shipped" ? "Jordan Rivera\n123 Example Ave, Apt 4B\nBrooklyn, NY 11211\nUS" : undefined,
     notes: fulfillment === "shipped" ? "Please leave it with the doorman." : undefined,
     subtotal,
+    ...(discount ? { discount, discountCode: "WELCOME10" } : {}),
     shippingCost,
     tax,
-    total: Math.round((subtotal + shippingCost + tax) * 100) / 100,
+    total: Math.round((subtotal - discount + shippingCost + tax) * 100) / 100,
     items,
   };
   // Stock left after the sale (the first item shown as low).
@@ -115,7 +118,7 @@ export async function GET() {
   if (process.env.NODE_ENV !== "development") return new Response("Not found", { status: 404 });
 
   const { forms, settings, products } = await writeClient.fetch(`{
-    "forms": *[_type == "contactForm"] | order(title asc){ title, fields, recipients },
+    "forms": *[_type == "contactForm"] | order(title asc){ title, fields, recipients, bcc },
     "settings": *[_id == "siteSettings"][0]{ siteTitle, pickupAddress, storePhone, storeEmail, orderEmails, customerEmailCopies, lowStockThreshold },
     "products": *[_type == "product"] | order(title asc){ _id, title, price, salePrice, variants[]{ _key, label, stock } }
   }`);
@@ -147,8 +150,8 @@ export async function GET() {
     cards.push(
       card({
         heading: `Form: ${form.title}`,
-        to: (form.recipients?.length ? form.recipients : settings?.customerEmailCopies || []).join(", "),
-        bcc: copies,
+        to: (form.recipients?.length ? form.recipients : form.bcc || []).join(", "),
+        bcc: (form.bcc || []).join(", "),
         replyTo: settings?.storeEmail,
         ...formSubmissionEmail(form, answers),
       }),

@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { VariantInput } from "../../components/VariantInput";
 
 const isExternal = ({ document }) => Boolean(document?.external?.enabled);
 
@@ -45,7 +46,8 @@ export const product = defineType({
     defineField({
       name: "external",
       title: "Sold somewhere else",
-      description: "For items sold by another store (e.g. the cookbook). Shows a button to that store instead of Add to cart.",
+      description:
+        "For items sold by another store (e.g. the cookbook). Shows a button to that store instead of Add to cart.",
       type: "object",
       group: "details",
       options: { collapsible: true, collapsed: false },
@@ -75,7 +77,10 @@ export const product = defineType({
       type: "number",
       group: "inventory",
       validation: (r) =>
-        r.positive().precision(2).custom((v, { document }) => (!document?.external?.enabled && v == null ? "Price is required" : true)),
+        r
+          .positive()
+          .precision(2)
+          .custom((v, { document }) => (!document?.external?.enabled && v == null ? "Price is required" : true)),
     }),
     defineField({
       name: "discount",
@@ -103,9 +108,9 @@ export const product = defineType({
           type: "number",
           hidden: ({ parent }) => !parent?.type || parent.type === "none",
           validation: (r) =>
-            r.min(0).custom((v, { parent }) =>
-              parent?.type === "percent" && v > 100 ? "Percent can't be over 100" : true,
-            ),
+            r
+              .min(0)
+              .custom((v, { parent }) => (parent?.type === "percent" && v > 100 ? "Percent can't be over 100" : true)),
         }),
       ],
     }),
@@ -118,36 +123,59 @@ export const product = defineType({
       group: "inventory",
       hidden: isExternal,
       validation: (r) =>
-        r.custom((v, { document }) => (!document?.external?.enabled && !v?.length ? "Add at least one size or option" : true)),
+        r.custom((v, { document }) =>
+          !document?.external?.enabled && !v?.length ? "Add at least one size or option" : true,
+        ),
       of: [
         defineArrayMember({
           type: "object",
           name: "variant",
+          components: { input: VariantInput },
           fields: [
             defineField({ name: "label", title: "Size / option", type: "string", validation: (r) => r.required() }),
             defineField({ name: "sku", title: "SKU (optional)", type: "string" }),
+            // Set by the "Syncs with Toast item" picker (VariantInput).
+            defineField({ name: "toastItemId", type: "string", hidden: true }),
+            // The shirt a size belongs to in Toast: if the whole shirt is sold out, so is the size.
+            defineField({ name: "toastParentId", type: "string", hidden: true }),
+            defineField({ name: "toastName", type: "string", hidden: true }),
             defineField({
               name: "stock",
               title: "In stock",
               type: "number",
+              // Linked to Toast: Toast holds the count, so it's changed there.
+              readOnly: ({ parent }) => Boolean(parent?.toastItemId),
               initialValue: 0,
               validation: (r) => r.required().integer().min(0),
             }),
           ],
           preview: {
-            select: { title: "label", stock: "stock" },
-            prepare: ({ title, stock }) => ({ title, subtitle: `${stock ?? 0} in stock` }),
+            select: { title: "label", stock: "stock", toast: "toastItemId", toastName: "toastName" },
+            prepare: ({ title, stock, toast, toastName }) => ({
+              title,
+              subtitle: `${stock ?? 0} in stock${toast ? ` · Toast: ${toastName || "linked"}` : " · not synced with Toast"}`,
+            }),
           },
         }),
       ],
     }),
-    defineField({ name: "orderRank", title: "Sort order", type: "number", group: "details", description: "Lower shows first." }),
+    defineField({
+      name: "orderRank",
+      title: "Sort order",
+      type: "number",
+      group: "details",
+      description: "Lower shows first.",
+    }),
   ],
   preview: {
     select: { title: "title", price: "price", media: "images.0", active: "active", external: "external.enabled" },
     prepare: ({ title, price, media, active, external }) => ({
       title,
-      subtitle: [price != null ? `$${price}` : null, external ? "outside store" : null, active === false ? "hidden" : null]
+      subtitle: [
+        price != null ? `$${price}` : null,
+        external ? "outside store" : null,
+        active === false ? "hidden" : null,
+      ]
         .filter(Boolean)
         .join(" · "),
       media,

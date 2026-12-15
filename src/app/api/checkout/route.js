@@ -1,5 +1,8 @@
+import { revalidateTag } from "next/cache";
 import { DEFAULT_SALES_TAX_RATE, DEFAULT_SHIPPING_RATE, salePrice } from "@/lib/price";
 import { getStripe } from "@/lib/stripe";
+import { toastEnabled } from "@/lib/toast";
+import { syncFromToast } from "@/lib/toastSync";
 import { urlFor } from "@/sanity/image";
 import { CHECKOUT_PRODUCTS_QUERY, SETTINGS_QUERY } from "@/sanity/queries";
 import { writeClient } from "@/sanity/writeClient";
@@ -51,6 +54,17 @@ export async function POST(request) {
     .filter((i) => i.productId && i.variantKey && i.quantity > 0);
 
   if (lines.length === 0) return Response.json({ error: "Your cart is empty" }, { status: 400 });
+
+  // Pick up anything just sold in the restaurant before checking stock. If
+  // Toast can't be reached, carry on with the last known counts.
+  if (toastEnabled()) {
+    try {
+      const { changed } = await syncFromToast();
+      if (changed.length) revalidateTag("products", "max");
+    } catch (err) {
+      console.error("Checking Toast stock failed", err);
+    }
+  }
 
   const [products, settings] = await Promise.all([
     writeClient.fetch(CHECKOUT_PRODUCTS_QUERY, { ids: [...new Set(lines.map((l) => l.productId))] }),
@@ -113,6 +127,8 @@ export async function POST(request) {
       success_url: `${siteUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${siteUrl}/cart`,
       phone_number_collection: { enabled: true },
+      // Discount codes are created in the Stripe dashboard; Stripe checks them.
+      allow_promotion_codes: settings?.discountCodesEnabled ?? true,
       billing_address_collection: "auto",
       automatic_tax: { enabled: automaticTax },
       custom_fields: [

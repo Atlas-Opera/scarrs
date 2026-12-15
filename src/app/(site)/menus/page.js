@@ -17,9 +17,7 @@ export default async function MenusPage() {
 
   // Tabs highlight the menu you're scrolled to.
   const sidebar =
-    menus.length > 1 ? (
-      <MenuTabs menus={menus.map(({ _key, title, anchor }) => ({ _key, title, anchor }))} />
-    ) : null;
+    menus.length > 1 ? <MenuTabs menus={menus.map(({ _key, title, anchor }) => ({ _key, title, anchor }))} /> : null;
 
   return (
     <PageShell settings={settings} sidebar={sidebar}>

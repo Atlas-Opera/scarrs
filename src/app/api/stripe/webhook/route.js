@@ -2,6 +2,8 @@ import { revalidateTag } from "next/cache";
 import { EMAIL_RE, sendEmail } from "@/lib/email";
 import { buildOrder, customerEmail, storeEmail } from "@/lib/orders";
 import { getStripe } from "@/lib/stripe";
+import { toastEnabled } from "@/lib/toast";
+import { pushSaleToToast, toastItemsSold } from "@/lib/toastSync";
 import { writeClient } from "@/sanity/writeClient";
 
 // Stripe calls this after a payment. In one transaction it saves the order,
@@ -35,13 +37,36 @@ export async function POST(request) {
 
   const productIds = [...new Set(lineItems.map((li) => li.price?.product?.metadata?.productId).filter(Boolean))];
   const [products, settings] = await Promise.all([
-    writeClient.fetch(`*[_id in $ids]{ _id, title, variants[]{ _key, label, stock } }`, { ids: productIds }),
+    writeClient.fetch(`*[_id in $ids]{ _id, title, variants[]{ _key, label, stock, toastItemId } }`, {
+      ids: productIds,
+    }),
     writeClient.fetch(
       `*[_id == "siteSettings"][0]{ siteTitle, pickupAddress, storePhone, storeEmail, orderEmails, customerEmailCopies, lowStockThreshold }`,
     ),
   ]);
 
-  const { order, movements, stockPatches, stockAfter } = buildOrder(session, lineItems, products);
+  // Which discount code was used (Stripe only sends its id in the event).
+  let discountCode;
+  if (session.total_details?.amount_discount) {
+    try {
+      const full = await stripe.checkout.sessions.retrieve(session.id, {
+        expand: ["discounts.promotion_code", "discounts.coupon"],
+      });
+      discountCode = (full.discounts || [])
+        .map((d) => d.promotion_code?.code || d.coupon?.name || d.coupon?.id)
+        .filter(Boolean)
+        .join(", ");
+    } catch (err) {
+      console.error("Looking up the discount code failed", err);
+    }
+  }
+
+  const { order, movements, stockPatches, stockAfter } = buildOrder(session, lineItems, products, discountCode);
+
+  // Toast holds the store's master stock count. The order is saved as "not yet
+  // lowered in Toast" first, so if Toast can't be updated the sale is never lost.
+  const sellsToastItems = toastEnabled() && toastItemsSold(order, products).size > 0;
+  if (sellsToastItems) order.toastSynced = false;
 
   const tx = writeClient.transaction().create(order);
   for (const p of stockPatches) {
@@ -66,14 +91,30 @@ export async function POST(request) {
   );
   const toCustomer = customerEmail(order, settings);
   const toStore = storeEmail(order, stockAfter, settings?.lowStockThreshold ?? 3);
-  const [customerSent, storeSent] = await Promise.all([
+  const [customerSent, storeSent, toastSynced] = await Promise.all([
     order.customerEmail
       ? sendEmail({ to: order.customerEmail, replyTo: settings?.storeEmail, ...toCustomer })
       : Promise.resolve(false),
     sendEmail({ to: storeTo, bcc: settings?.customerEmailCopies, replyTo: settings?.storeEmail, ...toStore }),
+    sellsToastItems
+      ? pushSaleToToast(order, products).then(
+          () => true,
+          (err) => {
+            console.error("Lowering Toast stock failed", err);
+            return false;
+          },
+        )
+      : Promise.resolve(null),
   ]);
   try {
-    await writeClient.patch(order._id).set({ customerEmailSent: customerSent, storeEmailSent: storeSent }).commit();
+    await writeClient
+      .patch(order._id)
+      .set({
+        customerEmailSent: customerSent,
+        storeEmailSent: storeSent,
+        ...(toastSynced != null ? { toastSynced } : {}),
+      })
+      .commit();
   } catch (err) {
     console.error("Recording email status failed", err);
   }

@@ -5,7 +5,12 @@ export const menuPage = defineType({
   title: "Menus",
   type: "document",
   fields: [
-    defineField({ name: "intro", title: "Intro text", description: "Shown above all menus.", type: "simpleText" }),
+    defineField({
+      name: "intro",
+      title: "Intro text",
+      description: "Shown above all menus. Use + to add a Logos block (small linked logos) anywhere in it.",
+      type: "introText",
+    }),
     defineField({
       name: "menus",
       type: "array",
@@ -33,7 +38,12 @@ export const menuPage = defineType({
                   type: "object",
                   name: "menuSection",
                   fields: [
-                    defineField({ name: "heading", title: "Section heading", type: "string", validation: (r) => r.required() }),
+                    defineField({
+                      name: "heading",
+                      title: "Section heading",
+                      type: "string",
+                      validation: (r) => r.required(),
+                    }),
                     defineField({
                       name: "items",
                       title: "Menu items",
@@ -43,7 +53,12 @@ export const menuPage = defineType({
                           type: "object",
                           name: "menuItem",
                           fields: [
-                            defineField({ name: "name", title: "Menu item", type: "string", validation: (r) => r.required() }),
+                            defineField({
+                              name: "name",
+                              title: "Menu item",
+                              type: "string",
+                              validation: (r) => r.required(),
+                            }),
                             defineField({ name: "details", title: "Menu item detail", type: "simpleText" }),
                           ],
                           preview: { select: { title: "name" } },

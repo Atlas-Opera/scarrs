@@ -34,6 +34,62 @@ export const simpleText = defineType({
   of: [defineArrayMember({ type: "block", styles: [{ title: "Normal", value: "normal" }], lists: [], marks })],
 });
 
+// Menus intro: the same short text, plus "Logos" blocks (small partner logos
+// in a row, each linking to the company). Add as many as needed, anywhere.
+export const introText = defineType({
+  name: "introText",
+  title: "Text",
+  type: "array",
+  of: [
+    defineArrayMember({ type: "block", styles: [{ title: "Normal", value: "normal" }], lists: [], marks }),
+    defineArrayMember({
+      type: "object",
+      name: "logos",
+      title: "Logos",
+      fields: [
+        defineField({
+          name: "items",
+          title: "Logos",
+          description: "Shown small, side by side.",
+          type: "array",
+          validation: (r) => r.min(1),
+          of: [
+            defineArrayMember({
+              type: "image",
+              name: "logo",
+              title: "Logo",
+              fields: [
+                defineField({
+                  name: "alt",
+                  title: "Company name",
+                  description: 'Read out by screen readers, e.g. "Caputo Brothers Creamery".',
+                  type: "string",
+                  validation: (r) => r.required(),
+                }),
+                defineField({
+                  name: "url",
+                  title: "Link",
+                  description: "The company's website. Opens in a new tab.",
+                  type: "url",
+                  validation: (r) => r.uri({ scheme: ["http", "https"] }),
+                }),
+              ],
+              preview: { select: { title: "alt", subtitle: "url", media: "asset" } },
+            }),
+          ],
+        }),
+      ],
+      preview: {
+        select: { a: "items.0.alt", b: "items.1.alt", c: "items.2.alt", media: "items.0.asset" },
+        prepare: ({ a, b, c, media }) => ({
+          title: `Logos: ${[a, b, c].filter(Boolean).join(", ") || "(empty)"}`,
+          media,
+        }),
+      },
+    }),
+  ],
+});
+
 // Full page body: headings, lists, links, inline images and contact forms.
 export const richText = defineType({
   name: "richText",

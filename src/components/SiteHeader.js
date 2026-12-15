@@ -4,6 +4,7 @@ import { LocationSwitcher } from "./LocationSwitcher";
 import { MenuPanel } from "./MenuPanel";
 import { NavLinks } from "./NavLinks";
 import { RichText } from "./RichText";
+import { ScrollBar } from "./ScrollBar";
 import styles from "./SiteHeader.module.scss";
 import { SiteLogo } from "./SiteLogo";
 import { SocialIcon } from "./SocialIcon";
@@ -22,6 +23,7 @@ export function SiteHeader({ settings }) {
 
   return (
     <header className={styles.header}>
+      <ScrollBar />
       {orderUrl && orderButton?.label && (
         <a href={orderUrl} target="_blank" rel="noopener" className={`btn-navy ${styles.order}`}>
           {orderButton.label}

@@ -167,19 +167,17 @@ export async function POST(request) {
   return Response.json({ ok: true });
 }
 
-// Email to the form's recipients, with hidden copies to Site settings → Email
-// copies (through Resend; see lib/email.js). If the form has no recipients the
-// copies get it directly. Submissions are saved in Sanity either way.
+// Email to the form's recipients, with hidden copies to the form's own BCC list
+// (through Resend; see lib/email.js). If the form has no recipients the BCC
+// addresses get it directly. Submissions are saved in Sanity either way.
 async function sendSubmissionEmail({ form, answers }) {
-  let copies = [];
   let replyTo;
   try {
-    const settings = await writeClient.fetch(`*[_id == "siteSettings"][0]{ customerEmailCopies, storeEmail }`);
-    copies = settings?.customerEmailCopies || [];
+    const settings = await writeClient.fetch(`*[_id == "siteSettings"][0]{ storeEmail }`);
     replyTo = settings?.storeEmail;
   } catch (err) {
     console.error("Loading email settings failed", err);
   }
-  const recipients = form.recipients?.length ? form.recipients : copies;
-  return sendEmail({ to: recipients, bcc: copies, replyTo, ...formSubmissionEmail(form, answers) });
+  const recipients = form.recipients?.length ? form.recipients : form.bcc || [];
+  return sendEmail({ to: recipients, bcc: form.bcc, replyTo, ...formSubmissionEmail(form, answers) });
 }

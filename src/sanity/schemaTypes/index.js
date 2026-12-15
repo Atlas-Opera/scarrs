@@ -10,7 +10,7 @@ import { productCategory } from "./documents/productCategory";
 import { siteSettings } from "./documents/siteSettings";
 import { stockMovement } from "./documents/stockMovement";
 import { menuLink } from "./objects/links";
-import { richText, simpleText } from "./objects/text";
+import { introText, richText, simpleText } from "./objects/text";
 
 export const singletonTypes = ["siteSettings", "homePage", "menuPage"];
 
@@ -18,6 +18,7 @@ export const schemaTypes = [
   // objects
   menuLink,
   simpleText,
+  introText,
   richText,
   // documents
   siteSettings,

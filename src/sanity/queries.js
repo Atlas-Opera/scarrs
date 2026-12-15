@@ -4,7 +4,7 @@ import { defineQuery } from "next-sanity";
 
 export const SETTINGS_QUERY = defineQuery(`*[_id == "siteSettings"][0]{
   siteTitle, logo, "logoDims": logo.asset->metadata.dimensions{ width, height }, siteIcon, menu, addresses, socialLinks, storePhone, storeEmail, orderButton,
-  seoDescription, seoImage, pickupAddress, shippingEnabled, shippingFlatRate, salesTaxRate
+  seoDescription, seoImage, pickupAddress, shippingEnabled, shippingFlatRate, salesTaxRate, discountCodesEnabled
 }`);
 
 export const HOME_QUERY = defineQuery(`*[_id == "homePage"][0]{
@@ -79,5 +79,5 @@ export const CHECKOUT_PRODUCTS_QUERY = defineQuery(`
 
 // Used by the form submit API.
 export const FORM_QUERY = defineQuery(`*[_type == "contactForm" && _id == $id][0]{
-  _id, title, fields, recipients
+  _id, title, fields, recipients, bcc
 }`);

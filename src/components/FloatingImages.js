@@ -236,23 +236,30 @@ export function FloatingImages({ images = [], logo, logoDims, siteTitle }) {
           "--ar": item.dims ? item.dims.width / item.dims.height : 1,
           "--r": `${TILT[i % TILT.length]}deg`,
           "--dx": `${(i % 3) * 3 - 3}px`,
+          // Load-in loop: where the circle sits relative to the image, which way it goes, how big.
+          "--orbit-delay": `${i * 270}ms`,
+          "--orbit-at": `${(i * 137) % 360}deg`,
+          "--orbit-dir": i % 2 ? -1 : 1,
+          "--orbit-r": `${50 + (i % 3) * 15}px`,
           "--dy": `${-5 - (i % 3) * 2}px`,
           animationDelay: `${-((i * 1.3) % 6)}s`,
           animationDuration: `${5 + (i % 3)}s`,
         };
         const hide = !m ? styles.desktopOnly : !d ? styles.mobileOnly : "";
         const frame = (
-          <span className={styles.frame} data-hover-frame>
-            <Image
-              src={urlFor(item.image).width(1600).url()}
-              alt={item.alt || ""}
-              width={item.dims?.width || 1600}
-              height={item.dims?.height || 1600}
-              sizes={`(min-width: 768px) ${Math.round(40 * size)}vw, ${Math.round(70 * size)}vw`}
-              // Every home image is on the first screen, so none should wait to load.
-              loading="eager"
-            />
-            {item.caption && <figcaption className={styles.caption}>{item.caption}</figcaption>}
+          <span className={styles.orbit}>
+            <span className={styles.frame} data-hover-frame>
+              <Image
+                src={urlFor(item.image).width(1600).url()}
+                alt={item.alt || ""}
+                width={item.dims?.width || 1600}
+                height={item.dims?.height || 1600}
+                sizes={`(min-width: 768px) ${Math.round(40 * size)}vw, ${Math.round(70 * size)}vw`}
+                // Every home image is on the first screen, so none should wait to load.
+                loading="eager"
+              />
+              {item.caption && <figcaption className={styles.caption}>{item.caption}</figcaption>}
+            </span>
           </span>
         );
         return (

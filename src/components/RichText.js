@@ -41,9 +41,49 @@ const components = {
           {value.caption && <figcaption className="type-small">{value.caption}</figcaption>}
         </figure>
       ) : null,
+    logos: ({ value }) => <Logos items={value?.items} />,
     formEmbed: ({ value }) => (value?.form ? <ContactForm form={value.form} /> : null),
   },
 };
+
+// Sanity image ids carry the size, e.g. image-abc-609x338-svg.
+const sizeFromRef = (ref = "") => {
+  const m = ref.match(/-(\d+)x(\d+)-/);
+  return m ? { width: Number(m[1]), height: Number(m[2]) } : { width: 400, height: 200 };
+};
+
+// A row of small logos (40px tall), each linking to the company in a new tab.
+function Logos({ items }) {
+  const logos = (items || []).filter((l) => l?.asset?._ref);
+  if (!logos.length) return null;
+  return (
+    <ul className="flex flex-wrap items-center gap-x-6 gap-y-4 py-1">
+      {logos.map((logo) => {
+        const img = (
+          <Image
+            src={urlFor(logo).width(400).url()}
+            alt={logo.alt || ""}
+            {...sizeFromRef(logo.asset._ref)}
+            sizes="160px"
+            className="h-10 w-auto max-w-[160px] object-contain"
+          />
+        );
+        return (
+          <li key={logo._key}>
+            {logo.url ? (
+              <a href={logo.url} target="_blank" rel="noopener" className="block transition-opacity hover:opacity-70">
+                {img}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            ) : (
+              img
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 export function RichText({ value, className = "type-body flex flex-col gap-4" }) {
   if (!value?.length) return null;

@@ -5,7 +5,7 @@ export const order = defineType({
   name: "order",
   title: "Order",
   type: "document",
-  readOnly: true,
+  // Everything is read-only except "Stock lowered in Toast".
   fields: [
     defineField({ name: "orderNumber", title: "Order number", type: "string" }),
     defineField({ name: "createdAt", title: "Date", type: "datetime" }),
@@ -39,16 +39,31 @@ export const order = defineType({
       ],
     }),
     defineField({ name: "subtotal", title: "Subtotal (USD)", type: "number" }),
+    defineField({ name: "discountCode", title: "Discount code", type: "string" }),
+    defineField({ name: "discount", title: "Discount (USD)", type: "number" }),
     defineField({ name: "shippingCost", title: "Shipping (USD)", type: "number" }),
     defineField({ name: "tax", title: "Sales tax (USD)", type: "number" }),
     defineField({ name: "total", title: "Total (USD)", type: "number" }),
     defineField({ name: "customerEmailSent", title: "Confirmation emailed to customer", type: "boolean" }),
     defineField({ name: "storeEmailSent", title: "Notification emailed to the restaurant", type: "boolean" }),
+    defineField({
+      name: "toastSynced",
+      title: "Stock lowered in Toast",
+      description:
+        "Off means Toast's count doesn't include this sale yet. The site keeps trying; if you lower the count in Toast yourself, turn this on.",
+      type: "boolean",
+    }),
     defineField({ name: "stripeSessionId", title: "Stripe checkout session", type: "string" }),
-  ],
+  ].map((field) => (field.name === "toastSynced" ? field : { ...field, readOnly: true })),
   orderings: [{ title: "Newest", name: "newest", by: [{ field: "createdAt", direction: "desc" }] }],
   preview: {
-    select: { number: "orderNumber", name: "customerName", total: "total", date: "createdAt", fulfillment: "fulfillment" },
+    select: {
+      number: "orderNumber",
+      name: "customerName",
+      total: "total",
+      date: "createdAt",
+      fulfillment: "fulfillment",
+    },
     prepare: ({ number, name, total, date, fulfillment }) => ({
       title: `${number ? `${number} · ` : ""}${name || "Customer"} · $${total ?? 0}`,
       subtitle: `${date ? new Date(date).toLocaleString() : ""} · ${fulfillment || ""}`,

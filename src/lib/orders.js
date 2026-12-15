@@ -4,7 +4,11 @@ import { formatPrice } from "./format";
 const keyFrom = (id) => id.replace(/[^a-zA-Z0-9]/g, "").slice(-12);
 
 // Short, readable order number shown to customers and staff, e.g. "SC-4F7K2Q9X".
-export const orderNumber = (sessionId) => `SC-${sessionId.replace(/[^a-zA-Z0-9]/g, "").slice(-8).toUpperCase()}`;
+export const orderNumber = (sessionId) =>
+  `SC-${sessionId
+    .replace(/[^a-zA-Z0-9]/g, "")
+    .slice(-8)
+    .toUpperCase()}`;
 
 export function formatAddress(details) {
   if (!details) return undefined;
@@ -17,7 +21,8 @@ export function formatAddress(details) {
 // Turns a paid Stripe Checkout session into the Sanity documents to save:
 // the order, one inventory-log entry per item, and the stock patches.
 // `products` are the current product documents (for stock before/after).
-export function buildOrder(session, lineItems, products) {
+// `discountCode`: the code the customer entered at checkout, if any.
+export function buildOrder(session, lineItems, products, discountCode) {
   const byId = new Map(products.map((p) => [p._id, p]));
   const orderId = `order-${session.id}`;
   const createdAt = new Date(session.created * 1000).toISOString();
@@ -82,6 +87,9 @@ export function buildOrder(session, lineItems, products) {
     shippingAddress: formatAddress(session.collected_information?.shipping_details),
     notes: session.custom_fields?.find((f) => f.key === "notes")?.text?.value || undefined,
     subtotal: (session.amount_subtotal ?? 0) / 100,
+    ...(session.total_details?.amount_discount
+      ? { discount: session.total_details.amount_discount / 100, discountCode: discountCode || undefined }
+      : {}),
     shippingCost: (session.total_details?.amount_shipping ?? 0) / 100,
     tax: (session.total_details?.amount_tax ?? 0) / 100,
     total: (session.amount_total ?? 0) / 100,
@@ -96,6 +104,8 @@ export function buildOrder(session, lineItems, products) {
 const row = (label, value, bold = false) =>
   `<tr><td style="padding:4px 0;color:#555">${esc(label)}</td><td style="padding:4px 0;text-align:right${bold ? ";font-weight:700" : ""}">${esc(value)}</td></tr>`;
 
+const discountLabel = (order) => (order.discountCode ? `Discount (${order.discountCode})` : "Discount");
+
 function itemsTable(order) {
   const lines = order.items
     .map(
@@ -105,6 +115,7 @@ function itemsTable(order) {
     .join("");
   return `<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:14px">${lines}
     ${row("Subtotal", formatPrice(order.subtotal))}
+    ${order.discount ? row(discountLabel(order), `−${formatPrice(order.discount)}`) : ""}
     ${order.shippingCost ? row("Shipping", formatPrice(order.shippingCost)) : ""}
     ${row("Sales tax", formatPrice(order.tax))}
     ${row("Total", formatPrice(order.total), true)}
@@ -115,6 +126,7 @@ const textItems = (order) =>
   [
     ...order.items.map((i) => `${i.quantity} × ${i.title}  ${formatPrice(i.unitPrice * i.quantity)}`),
     `Subtotal ${formatPrice(order.subtotal)}`,
+    ...(order.discount ? [`${discountLabel(order)} −${formatPrice(order.discount)}`] : []),
     ...(order.shippingCost ? [`Shipping ${formatPrice(order.shippingCost)}`] : []),
     `Sales tax ${formatPrice(order.tax)}`,
     `Total ${formatPrice(order.total)}`,
