@@ -2,24 +2,40 @@ import { getToastStock, listToastMerch, setToastStock } from "./toast";
 import { isLinked, TOAST_CATALOG_ID, toastName } from "@/sanity/toastCatalog";
 import { writeClient } from "@/sanity/writeClient";
 
-const LINKED_PRODUCTS = `*[_type == "product" && count(variants[defined(toastItemId)]) > 0]{
+// Only products with "Sync stock with Toast" turned on.
+const LINKED_PRODUCTS = `*[_type == "product" && toastSync == true && count(variants[defined(toastItemId)]) > 0]{
   _id, title, variants[]{ _key, label, stock, toastItemId, toastParentId }
 }`;
 
 // Web orders whose items haven't been taken off Toast's count yet.
-const OWED_ORDERS = `*[_type == "order" && toastSynced == false]{ _id, createdAt, items[]{ product, variantKey, quantity } }`;
+const OWED_ORDERS = `*[_type == "order" && toastSynced == false]{ _id, createdAt, items[]{ toastItemId, quantity } }`;
 
 // A just-placed order is still being sent to Toast by the Stripe webhook, so
 // the sync leaves it alone for this long before trying it again.
 const RETRY_AFTER_MS = 10 * 60 * 1000;
 
-// What an order sold, as Toast id → quantity. Empty when nothing is linked.
-export function toastItemsSold(order, products) {
+// Notes on a new order which of its items come off Toast's count: the linked
+// ones whose product syncs with Toast right now. Keeping it on the order means
+// turning a product's sync on or off later doesn't change past sales. Returns
+// whether there are any.
+export function markToastItems(order, products) {
   const byId = new Map(products.map((p) => [p._id, p]));
-  const sold = new Map();
+  let any = false;
   for (const item of order.items || []) {
-    const id = byId.get(item.product?._ref)?.variants?.find((v) => v._key === item.variantKey)?.toastItemId;
-    if (id) sold.set(id, (sold.get(id) || 0) + item.quantity);
+    const product = byId.get(item.product?._ref);
+    const id = product?.toastSync === true && product.variants?.find((v) => v._key === item.variantKey)?.toastItemId;
+    if (!id) continue;
+    item.toastItemId = id;
+    any = true;
+  }
+  return any;
+}
+
+// What an order takes off Toast's count, as Toast id → quantity.
+function toastItemsSold(order) {
+  const sold = new Map();
+  for (const { toastItemId: id, quantity } of order.items || []) {
+    if (id) sold.set(id, (sold.get(id) || 0) + quantity);
   }
   return sold;
 }
@@ -27,8 +43,8 @@ export function toastItemsSold(order, products) {
 // Site → Toast: takes a web order's items off Toast's count. Items Toast
 // doesn't count, or already shows as sold out, have nothing to lower. Throws
 // if Toast refuses (e.g. no stock:write permission) or can't be reached.
-export async function pushSaleToToast(order, products) {
-  const sold = toastItemsSold(order, products);
+export async function pushSaleToToast(order) {
+  const sold = toastItemsSold(order);
   if (!sold.size) return;
   const current = await getToastStock();
   const counts = new Map();
@@ -45,8 +61,8 @@ function stockFor(variant, toastStock) {
   return toastStock.get(variant.toastParentId) === 0 ? 0 : null;
 }
 
-// Toast → site: copies Toast's count onto every linked size that differs, and
-// logs each change in the Inventory log. Web sales Toast hasn't recorded yet
+// Toast → site: copies Toast's count onto every linked size that differs (only
+// for products with the sync turned on; does nothing when all are off), and logs each change in the Inventory log. Web sales Toast hasn't recorded yet
 // are sent again first (`retryOwed`), and any still owed are subtracted, so
 // sold items never come back into stock. `dryRun` only reports.
 export async function syncFromToast({ retryOwed = false, dryRun = false } = {}) {
@@ -62,7 +78,7 @@ export async function syncFromToast({ retryOwed = false, dryRun = false } = {}) 
         continue;
       }
       try {
-        await pushSaleToToast(order, products);
+        await pushSaleToToast(order);
       } catch (err) {
         console.error(`Lowering Toast stock for ${order._id} failed`, err);
         owed.push(order);
@@ -74,7 +90,7 @@ export async function syncFromToast({ retryOwed = false, dryRun = false } = {}) 
 
   const toastStock = await getToastStock();
   for (const order of owed) {
-    for (const [id, quantity] of toastItemsSold(order, products)) {
+    for (const [id, quantity] of toastItemsSold(order)) {
       if (toastStock.has(id)) toastStock.set(id, Math.max(0, toastStock.get(id) - quantity));
     }
   }

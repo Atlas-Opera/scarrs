@@ -56,7 +56,7 @@ export async function POST(request) {
   if (lines.length === 0) return Response.json({ error: "Your cart is empty" }, { status: 400 });
 
   // Pick up anything just sold in the restaurant before checking stock. If
-  // Toast can't be reached, carry on with the last known counts.
+  // Toast can't be reached (or no product syncs with it), carry on with the last known counts.
   if (toastEnabled()) {
     try {
       const { changed } = await syncFromToast();

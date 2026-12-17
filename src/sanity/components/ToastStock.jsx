@@ -23,8 +23,8 @@ const ProductLink = ({ product, children }) => (
   </IntentLink>
 );
 
-// Every item on Toast's Merch menu and the shop size it syncs with, then any
-// shop sizes that aren't linked.
+// Every item on Toast's Merch menu and the shop size it matches, whether that
+// product's sync is on, and any shop sizes that aren't matched.
 export function ToastStock() {
   const { data, error, refresh, refreshing } = useToast();
   const items = data?.items || [];
@@ -33,6 +33,7 @@ export function ToastStock() {
   );
   const linkedTo = (row) => sizes.filter((s) => isLinked(s, row));
   const sharing = (row) => sizes.filter((s) => s.toastItemId === row.id).length > 1;
+  const synced = (data?.products || []).filter((p) => p.toastSync === true);
   const unlinked = sizes.filter((s) => !items.some((i) => isLinked(s, i)));
 
   return (
@@ -56,14 +57,24 @@ export function ToastStock() {
             </Card>
           )}
 
+          {data && (
+            <Card border padding={4} radius={2} tone={synced.length ? "positive" : "caution"}>
+              <Text size={1}>
+                {synced.length
+                  ? `Sync is on for: ${synced.map((p) => p.title).join(", ")}. Everything else uses the stock set in Sanity.`
+                  : "Sync is off for every item. The shop uses the stock set in Sanity. Turn it on per item with \"Sync stock with Toast\" under Price & inventory."}
+              </Text>
+            </Card>
+          )}
+
           {data && unlinked.length > 0 && (
             <Card border padding={4} radius={2} tone="caution">
               <Stack gap={4}>
-                <Text weight="semibold">In the shop, not synced with Toast</Text>
+                <Text weight="semibold">In the shop, not matched to a Toast item</Text>
                 {unlinked.map((s) => (
                   <Row
                     key={`${s.product._id}-${s._key}`}
-                    badge={s.toastItemId ? "gone from Toast" : "not synced"}
+                    badge={s.toastItemId ? "gone from Toast" : "no match"}
                     left={s.label}
                     right={<ProductLink product={s.product}>{s.product.title}</ProductLink>}
                     tone="caution"
@@ -91,17 +102,23 @@ export function ToastStock() {
                     {linked.flatMap((row) =>
                       linkedTo(row).map((s) => {
                         const stock = rowStock(row, items);
+                        const on = s.product.toastSync === true;
+                        const badge = [
+                          on ? null : "sync off",
+                          `${on ? "" : "Toast: "}${stockText(stock)}`,
+                          sharing(row) ? "shared count" : null,
+                        ];
                         return (
                           <Row
                             key={`${s.product._id}-${s._key}`}
-                            badge={sharing(row) ? `${stockText(stock)} · shared count` : stockText(stock)}
+                            badge={badge.filter(Boolean).join(" · ")}
                             left={row.size || "Whole item"}
                             right={
                               <>
                                 → <ProductLink product={s.product}>{s.product.title}</ProductLink> ({s.label})
                               </>
                             }
-                            tone={stock == null || sharing(row) ? "caution" : stock === 0 ? "default" : "positive"}
+                            tone={!on ? "default" : stock == null || sharing(row) ? "caution" : stock === 0 ? "default" : "positive"}
                           />
                         );
                       }),

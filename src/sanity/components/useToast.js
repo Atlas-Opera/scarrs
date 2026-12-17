@@ -8,7 +8,7 @@ import { TOAST_CATALOG_ID } from "../toastCatalog";
 const QUERY = `{
   "catalog": *[_id == $id][0]{ updatedAt, items },
   "products": *[_type == "product" && external.enabled != true] | order(title asc){
-    _id, title, variants[]{ _key, label, stock, toastItemId, toastParentId }
+    _id, title, toastSync, variants[]{ _key, label, stock, toastItemId, toastParentId }
   }
 }`;
 

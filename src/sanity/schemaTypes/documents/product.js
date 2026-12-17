@@ -115,6 +115,16 @@ export const product = defineType({
       ],
     }),
     defineField({
+      name: "toastSync",
+      title: "Sync stock with Toast",
+      description:
+        "On: stock comes from Toast and can't be edited here. Off: you set the stock here, and nothing is read from or sent to Toast for this item. Turning it on replaces the stock here with Toast's count, so first take any website sales made while it was off out of Toast.",
+      type: "boolean",
+      group: "inventory",
+      initialValue: false,
+      hidden: isExternal,
+    }),
+    defineField({
       name: "variants",
       title: "Sizes / options and stock",
       description:
@@ -143,8 +153,8 @@ export const product = defineType({
               name: "stock",
               title: "In stock",
               type: "number",
-              // Linked to Toast: Toast holds the count, so it's changed there.
-              readOnly: ({ parent }) => Boolean(parent?.toastItemId),
+              // Syncing with Toast: Toast holds the count, so it's changed there.
+              readOnly: ({ parent, document }) => Boolean(document?.toastSync && parent?.toastItemId),
               initialValue: 0,
               validation: (r) => r.required().integer().min(0),
             }),
@@ -153,7 +163,7 @@ export const product = defineType({
             select: { title: "label", stock: "stock", toast: "toastItemId", toastName: "toastName" },
             prepare: ({ title, stock, toast, toastName }) => ({
               title,
-              subtitle: `${stock ?? 0} in stock${toast ? ` · Toast: ${toastName || "linked"}` : " · not synced with Toast"}`,
+              subtitle: `${stock ?? 0} in stock${toast ? ` · Toast item: ${toastName || "linked"}` : " · no Toast item"}`,
             }),
           },
         }),
@@ -168,13 +178,14 @@ export const product = defineType({
     }),
   ],
   preview: {
-    select: { title: "title", price: "price", media: "images.0", active: "active", external: "external.enabled" },
-    prepare: ({ title, price, media, active, external }) => ({
+    select: { title: "title", price: "price", media: "images.0", active: "active", external: "external.enabled", toastSync: "toastSync" },
+    prepare: ({ title, price, media, active, external, toastSync }) => ({
       title,
       subtitle: [
         price != null ? `$${price}` : null,
         external ? "outside store" : null,
         active === false ? "hidden" : null,
+        toastSync && !external ? "syncs with Toast" : null,
       ]
         .filter(Boolean)
         .join(" · "),

@@ -29,6 +29,8 @@ export const order = defineType({
             defineField({ name: "variantKey", type: "string", hidden: true }),
             defineField({ name: "variantLabel", title: "Size / option", type: "string" }),
             defineField({ name: "quantity", type: "number" }),
+            // Set when this item also comes off Toast's count.
+            defineField({ name: "toastItemId", type: "string", hidden: true }),
             defineField({ name: "unitPrice", title: "Unit price (USD)", type: "number" }),
           ],
           preview: {

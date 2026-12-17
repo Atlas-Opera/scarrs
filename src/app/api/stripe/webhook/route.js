@@ -3,7 +3,7 @@ import { EMAIL_RE, sendEmail } from "@/lib/email";
 import { buildOrder, customerEmail, storeEmail } from "@/lib/orders";
 import { getStripe } from "@/lib/stripe";
 import { toastEnabled } from "@/lib/toast";
-import { pushSaleToToast, toastItemsSold } from "@/lib/toastSync";
+import { markToastItems, pushSaleToToast } from "@/lib/toastSync";
 import { writeClient } from "@/sanity/writeClient";
 
 // Stripe calls this after a payment. In one transaction it saves the order,
@@ -37,7 +37,7 @@ export async function POST(request) {
 
   const productIds = [...new Set(lineItems.map((li) => li.price?.product?.metadata?.productId).filter(Boolean))];
   const [products, settings] = await Promise.all([
-    writeClient.fetch(`*[_id in $ids]{ _id, title, variants[]{ _key, label, stock, toastItemId } }`, {
+    writeClient.fetch(`*[_id in $ids]{ _id, title, toastSync, variants[]{ _key, label, stock, toastItemId } }`, {
       ids: productIds,
     }),
     writeClient.fetch(
@@ -63,9 +63,9 @@ export async function POST(request) {
 
   const { order, movements, stockPatches, stockAfter } = buildOrder(session, lineItems, products, discountCode);
 
-  // Toast holds the store's master stock count. The order is saved as "not yet
+  // Items whose product syncs with Toast also come off Toast's count. The order is saved as "not yet
   // lowered in Toast" first, so if Toast can't be updated the sale is never lost.
-  const sellsToastItems = toastEnabled() && toastItemsSold(order, products).size > 0;
+  const sellsToastItems = toastEnabled() && markToastItems(order, products);
   if (sellsToastItems) order.toastSynced = false;
 
   const tx = writeClient.transaction().create(order);
@@ -97,7 +97,7 @@ export async function POST(request) {
       : Promise.resolve(false),
     sendEmail({ to: storeTo, bcc: settings?.customerEmailCopies, replyTo: settings?.storeEmail, ...toStore }),
     sellsToastItems
-      ? pushSaleToToast(order, products).then(
+      ? pushSaleToToast(order).then(
           () => true,
           (err) => {
             console.error("Lowering Toast stock failed", err);

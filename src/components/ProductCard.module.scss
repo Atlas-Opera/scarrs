@@ -45,6 +45,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  margin-left: auto; // stays on the right when there's no price (outside-store items)
   min-width: 108px;
   padding: 6px 10px;
   background: $navy;

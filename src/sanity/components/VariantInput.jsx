@@ -1,15 +1,17 @@
 "use client";
 
 import { Button, Card, Flex, Select, Stack, Text } from "@sanity/ui";
-import { set, unset } from "sanity";
+import { set, unset, useFormValue } from "sanity";
 import { isLinked, rowStock, sharedIds, stockText, toastName } from "../toastCatalog";
 import { useToast } from "./useToast";
 
 // One size of a product: the usual fields, with a picker on top that says
-// which Toast item it takes its stock from.
+// which Toast item it matches. It only takes its stock from there while the
+// product's "Sync stock with Toast" is on.
 export function VariantInput(props) {
   const { value, onChange, readOnly, renderDefault } = props;
   const { data, error, refresh, refreshing } = useToast();
+  const syncOn = useFormValue(["toastSync"]) === true;
   const items = data?.items || [];
   const shared = sharedIds(items);
 
@@ -35,7 +37,7 @@ export function VariantInput(props) {
       set(row.id, ["toastItemId"]),
       row.parentId ? set(row.parentId, ["toastParentId"]) : unset(["toastParentId"]),
       set(toastName(row), ["toastName"]),
-      ...(stock != null ? [set(stock, ["stock"])] : []),
+      ...(syncOn && stock != null ? [set(stock, ["stock"])] : []),
     ]);
   };
 
@@ -44,11 +46,11 @@ export function VariantInput(props) {
 
   return (
     <Stack gap={5}>
-      <Card border padding={4} radius={2} tone={linkedId ? "positive" : "caution"}>
+      <Card border padding={4} radius={2} tone={!syncOn ? "default" : linkedId ? "positive" : "caution"}>
         <Stack gap={4}>
           <Flex align="center" gap={3} justify="space-between">
             <Text as="label" htmlFor={`toast-${value?._key}`} size={1} weight="semibold">
-              Syncs with Toast item
+              {syncOn ? "Syncs with Toast item" : "Toast item (sync is off)"}
             </Text>
             <Button
               disabled={refreshing}
@@ -65,7 +67,7 @@ export function VariantInput(props) {
             onChange={pick}
             value={current?._key || (linkedId ? "missing" : "")}
           >
-            <option value="">Not synced (stock is set by hand here)</option>
+            <option value="">No Toast item (stock is set by hand here)</option>
             {linkedId && !current && (
               <option value="missing">{data ? `${value.toastName || linkedId} (no longer in Toast)` : "Loading…"}</option>
             )}
@@ -94,14 +96,16 @@ export function VariantInput(props) {
             })}
           </Select>
           <Text muted size={1}>
-            {linkedId
+            {!syncOn
+              ? "Set the stock below by hand. This match is kept for when \"Sync stock with Toast\" is turned on for this item."
+              : linkedId
               ? "The stock below comes from Toast. To change it, change the count in Toast."
               : "Pick the matching item and size from Toast's Merch menu. New in Toast? Press Refresh first."}
           </Text>
-          {current && rowStock(current, items) == null && (
+          {syncOn && current && rowStock(current, items) == null && (
             <Text size={1}>Toast has no count for this one. Enter a number for it in Toast, or the stock won&apos;t update.</Text>
           )}
-          {others.length > 0 && (
+          {syncOn && others.length > 0 && (
             <Text size={1}>Also linked to {others.join(", ")}. They share one count, so each should have its own.</Text>
           )}
           {error && <Text size={1}>{error}</Text>}
